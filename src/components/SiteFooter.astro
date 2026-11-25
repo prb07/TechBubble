@@ -1,0 +1,43 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-about">
+      <a class="footer-brand" href="/">Tech<span>Bubble</span><span class="brand-period">.</span></a>
+      <p>Clear stories on the people, products and ideas shaping technology.</p>
+    </div>
+
+    <nav aria-label="Footer navigation">
+      <a href="/">News</a>
+      <a href="/#latest-stories">Latest stories</a>
+      <a href="/#topics">Topics</a>
+      <a href="/about">About</a>
+      <a href="/agency">Studio</a>
+    </nav>
+
+    <div class="footer-bottom">
+      <span>© {year} TechBubble</span>
+      <span>Technology, in context.</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { position: relative; z-index: 1; margin-top: 80px; background: #101a2c; color: #dbe5f2; }
+  .footer-inner { width: min(1320px, calc(100% - 48px)); margin-inline: auto; padding: 56px 0 24px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 54px; }
+  .footer-brand { color: #fff; font-family: var(--font-display); font-size: 30px; font-weight: 700; letter-spacing: -.06em; text-decoration: none; }
+  .footer-brand > span:first-child { color: #aaa6ff; }
+  .brand-period { color: #84d9e8; }
+  .footer-about p { max-width: 390px; margin: 13px 0 0; color: #aab9cc; font-size: 15px; line-height: 1.6; }
+  nav { display: flex; align-items: flex-start; flex-wrap: wrap; justify-content: flex-end; gap: 14px 24px; }
+  nav a { color: #e3eaf4; font-size: 13px; font-weight: 700; text-decoration: none; }
+  nav a:hover { color: #aaa6ff; }
+  .footer-bottom { grid-column: 1 / -1; padding-top: 22px; display: flex; justify-content: space-between; gap: 20px; border-top: 1px solid #344257; color: #aab9cc; font-size: 12px; }
+  @media (max-width: 700px) {
+    .site-footer { margin-top: 56px; }
+    .footer-inner { width: calc(100% - 32px); padding-top: 42px; grid-template-columns: 1fr; gap: 30px; }
+    nav { justify-content: flex-start; }
+  }
+</style>

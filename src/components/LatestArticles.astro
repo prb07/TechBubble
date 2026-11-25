@@ -1,20 +1,18 @@
 ---
 import { defineQuery } from "groq";
 import type { SanityImageSource } from "@sanity/image-url";
-import AdBanner from "./AdBanner.astro";
 import { sanityClient, urlFor } from "../lib/sanity";
 
 interface FeedArticle {
   _id: string;
   title: string;
+  description?: string;
   slug: string;
   category?: string;
   author?: string;
   readTime?: string;
   publishedAt?: string;
-  image?: SanityImageSource & {
-    alt?: string;
-  };
+  image?: SanityImageSource & { alt?: string };
 }
 
 const BUBBLE_FEED_QUERY = defineQuery(/* groq */ `
@@ -26,364 +24,207 @@ const BUBBLE_FEED_QUERY = defineQuery(/* groq */ `
   ] | order(coalesce(publishedAt, _createdAt) desc, _id asc) {
     _id,
     title,
+    description,
     "slug": slug.current,
     category,
     author,
     readTime,
     "publishedAt": coalesce(publishedAt, _createdAt),
-    image {
-      asset,
-      alt,
-      hotspot,
-      crop
-    }
+    image { asset, alt, hotspot, crop }
   }
 `);
 
 let articles: FeedArticle[] = [];
-
 try {
   articles = await sanityClient.fetch<FeedArticle[]>(BUBBLE_FEED_QUERY);
 } catch (error) {
-  console.error("Unable to load Bubble Feed articles", error);
+  console.error("Unable to load TechBubble articles", error);
 }
 
 const formatDate = (value?: string) => {
   if (!value) return "";
-
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-
-  return new Intl.DateTimeFormat("en", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
+  return new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(date);
 };
 
 const feed = articles.map((article) => ({
   ...article,
   imageUrl: article.image
-    ? urlFor(article.image)
-        .width(560)
-        .height(315)
-        .fit("crop")
-        .auto("format")
-        .url()
+    ? urlFor(article.image).width(800).height(500).fit("crop").auto("format").url()
     : "/images/ai.webp",
   imageAlt: article.image?.alt || article.title,
   formattedDate: formatDate(article.publishedAt),
 }));
+
+const filters = [
+  { label: "All stories", value: "all" },
+  { label: "AI", value: "Artificial Intelligence" },
+  { label: "Cybersecurity", value: "Cybersecurity" },
+  { label: "Startups", value: "Startups" },
+  { label: "Gadgets", value: "Gadgets" },
+  { label: "Software", value: "Software" },
+  { label: "Web Design", value: "Web Design" },
+  { label: "Product News", value: "Product News" },
+];
 ---
 
-<section class="bubble-feed" aria-labelledby="bubble-feed-heading">
-  <header class="feed-heading">
-    <span class="heading-mark" aria-hidden="true"></span>
-    <h2 id="bubble-feed-heading">Bubble Feed</h2>
-  </header>
+<section class="latest-feed" aria-labelledby="latest-heading" data-latest-feed>
+  <div class="feed-heading">
+    <div>
+      <span class="section-kicker">KEEP READING</span>
+      <h2 id="latest-heading">The latest stories</h2>
+      <p>Explore reporting and ideas from across the technology landscape.</p>
+    </div>
+    <span class="story-count" data-story-count>{feed.length} {feed.length === 1 ? "story" : "stories"}</span>
+  </div>
 
-  <div class="feed-layout">
-    {feed.length > 0 ? (
-      <div class="feed-list">
+  {feed.length > 0 ? (
+    <>
+      <div class="feed-controls">
+        <label class="search-field">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"></circle><path d="m16 16 5 5"></path></svg>
+          <span class="sr-only">Search headlines</span>
+          <input type="search" placeholder="Search stories" data-story-search />
+        </label>
+        <div class="filter-list" role="group" aria-label="Filter by topic">
+          {filters.map((filter, index) => (
+            <button
+              type="button"
+              data-category-filter={filter.value}
+              aria-pressed={index === 0 ? "true" : "false"}
+            >{filter.label}</button>
+          ))}
+        </div>
+      </div>
+
+      <div class="feed-grid">
         {feed.map((article) => (
-          <article class="feed-item">
-            <a
-              class="feed-link"
-              href={`/article/${encodeURIComponent(article.slug)}/`}
-              aria-label={`Read article: ${article.title}`}
-            >
-              <div class="feed-image">
-                <img
-                  src={article.imageUrl}
-                  alt={article.imageAlt}
-                  width="560"
-                  height="315"
-                  loading="lazy"
-                  decoding="async"
-                />
+          <article
+            class="story-card"
+            data-feed-item
+            data-category={article.category || "Technology"}
+            data-search={`${article.title} ${article.description || ""} ${article.author || ""} ${article.category || ""}`.toLowerCase()}
+          >
+            <a href={`/article/${encodeURIComponent(article.slug)}/`} aria-label={`Read article: ${article.title}`}>
+              <div class="story-image">
+                <img src={article.imageUrl} alt={article.imageAlt} width="800" height="500" loading="lazy" decoding="async" />
               </div>
-
-              <div class="feed-copy">
-                <span class="category">{article.category || "Technology"}</span>
+              <div class="story-content">
+                <span class="story-category">{article.category || "Technology"}</span>
                 <h3>{article.title}</h3>
-
-                <p class="meta">
+                {article.description && <p class="story-summary">{article.description}</p>}
+                <p class="story-meta">
                   <span>{article.author || "TechBubble Editorial"}</span>
-                  {article.formattedDate && (
-                    <>
-                      <span aria-hidden="true">&middot;</span>
-                      <time datetime={article.publishedAt}>{article.formattedDate}</time>
-                    </>
-                  )}
-                  {article.readTime && (
-                    <>
-                      <span aria-hidden="true">&middot;</span>
-                      <span>{article.readTime}</span>
-                    </>
-                  )}
+                  {article.formattedDate && <><span aria-hidden="true">·</span><time datetime={article.publishedAt}>{article.formattedDate}</time></>}
                 </p>
               </div>
-
             </a>
           </article>
         ))}
       </div>
-    ) : (
-      <div class="empty-state">
-        <h3>New stories are being prepared.</h3>
-        <p>Published TechBubble articles will appear here.</p>
-      </div>
-    )}
-
-    <aside class="feed-ad" aria-label="Sponsored">
-      <AdBanner />
-    </aside>
-  </div>
+      <p class="no-results" data-no-results hidden>No stories match that search. Try another topic or keyword.</p>
+    </>
+  ) : (
+    <div class="empty-state">
+      <h3>Stories are on the way.</h3>
+      <p>Published TechBubble articles will appear here.</p>
+    </div>
+  )}
 </section>
 
+<script>
+  function initFeed(feed: HTMLElement) {
+    if (feed.dataset.ready === "true") return;
+    feed.dataset.ready = "true";
+    const cards = Array.from(feed.querySelectorAll<HTMLElement>("[data-feed-item]"));
+    const buttons = Array.from(feed.querySelectorAll<HTMLButtonElement>("[data-category-filter]"));
+    const search = feed.querySelector<HTMLInputElement>("[data-story-search]");
+    const count = feed.querySelector<HTMLElement>("[data-story-count]");
+    const noResults = feed.querySelector<HTMLElement>("[data-no-results]");
+    if (!cards.length) return;
+
+    const requested = new URLSearchParams(window.location.search).get("category");
+    let category = buttons.some((button) => button.dataset.categoryFilter === requested) ? requested! : "all";
+
+    const apply = () => {
+      const term = (search?.value || "").trim().toLowerCase();
+      let visible = 0;
+      cards.forEach((card) => {
+        const matchesCategory = category === "all" || card.dataset.category === category;
+        const matchesSearch = !term || (card.dataset.search || "").includes(term);
+        card.hidden = !(matchesCategory && matchesSearch);
+        if (!card.hidden) visible += 1;
+      });
+      buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.categoryFilter === category)));
+      if (count) count.textContent = `${visible} ${visible === 1 ? "story" : "stories"}`;
+      if (noResults) noResults.hidden = visible !== 0;
+    };
+
+    buttons.forEach((button) => button.addEventListener("click", () => {
+      category = button.dataset.categoryFilter || "all";
+      const url = new URL(window.location.href);
+      if (category === "all") url.searchParams.delete("category");
+      else url.searchParams.set("category", category);
+      window.history.replaceState(null, "", url);
+      apply();
+    }));
+    search?.addEventListener("input", apply);
+    apply();
+  }
+
+  function initFeeds() {
+    document.querySelectorAll<HTMLElement>("[data-latest-feed]").forEach(initFeed);
+  }
+  initFeeds();
+  document.addEventListener("astro:page-load", initFeeds);
+</script>
+
 <style>
-  .bubble-feed {
-    width: 100%;
-  }
-
-  .feed-heading {
-    margin-bottom: 18px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .heading-mark {
-    width: 5px;
-    height: 28px;
-    flex: 0 0 auto;
-    border-radius: 999px;
-    background: linear-gradient(
-      180deg,
-      var(--reader-accent, #6d4aff),
-      #bc6cff
-    );
-    box-shadow: 0 5px 14px rgba(109, 74, 255, 0.24);
-  }
-
-  .bubble-feed h2 {
-    margin: 0;
-    color: var(--reader-text, #21184f);
-    font-size: clamp(26px, 3vw, 34px);
-    line-height: 1.1;
-    letter-spacing: -0.04em;
-  }
-
-  .feed-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 270px;
-    align-items: start;
-    gap: 32px;
-  }
-
-  .feed-list {
-    display: grid;
-    gap: 14px;
-  }
-
-  .empty-state {
-    overflow: hidden;
-    border: 1px solid var(--reader-border, rgba(109, 74, 255, 0.15));
-    border-radius: 20px;
-    background: var(--reader-surface, rgba(255, 255, 255, 0.9));
-    box-shadow: var(--reader-shadow, 0 18px 52px rgba(67, 47, 145, 0.08));
-  }
-
-  .feed-item {
-    margin: 0;
-    overflow: hidden;
-    border: 1px solid var(--reader-border, rgba(109, 74, 255, 0.15));
-    border-right-color: color-mix(
-      in srgb,
-      var(--reader-accent, #6d4aff) 32%,
-      transparent
-    );
-    border-left-color: color-mix(
-      in srgb,
-      var(--reader-accent, #6d4aff) 32%,
-      transparent
-    );
-    border-right-width: 2px;
-    border-left-width: 2px;
-    border-radius: 17px;
-    background: var(--reader-card-background, var(--reader-surface, #fff));
-    box-shadow: 0 10px 30px rgba(67, 47, 145, 0.065);
-    transition:
-      border-color 0.2s ease,
-      transform 0.2s ease;
-  }
-
-  .feed-item:hover {
-    border-color: color-mix(in srgb, var(--reader-accent, #6d4aff) 38%, transparent);
-    transform: translateY(-2px);
-  }
-
-  .feed-link {
-    position: relative;
-    min-height: 156px;
-    padding: 16px;
-    display: grid;
-    grid-template-columns: 200px minmax(0, 1fr);
-    align-items: center;
-    gap: 22px;
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .feed-link:focus-visible {
-    outline: 3px solid var(--reader-accent, #6d4aff);
-    outline-offset: -4px;
-  }
-
-  .feed-image {
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    border-radius: 12px;
-    background: var(--reader-page, #eeeaf8);
-  }
-
-  .feed-image img {
-    width: 100%;
-    height: 100%;
-    display: block;
-    object-fit: cover;
-    transition: transform 0.4s ease;
-  }
-
-  .feed-link:hover .feed-image img {
-    transform: scale(1.025);
-  }
-
-  .feed-copy {
-    min-width: 0;
-  }
-
-  .category {
-    display: block;
-    overflow: hidden;
-    color: var(--reader-accent, #6d4aff);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.075em;
-    text-overflow: ellipsis;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  .bubble-feed h3 {
-    margin: 10px 0 11px;
-    display: -webkit-box;
-    overflow: hidden;
-    color: var(--reader-text, #21184f);
-    font-size: 19px;
-    line-height: 1.33;
-    letter-spacing: -0.025em;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    transition: color 0.2s ease;
-  }
-
-  .feed-link:hover h3 {
-    color: var(--reader-accent, #6d4aff);
-  }
-
-  .meta {
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 5px;
-    color: var(--reader-muted, #77758a);
-    font-size: 11px;
-  }
-
-  .feed-ad {
-    position: sticky;
-    top: 92px;
-    min-width: 0;
-  }
-
-  .empty-state {
-    padding: 52px 24px;
-    color: var(--reader-text, #21184f);
-    text-align: center;
-  }
-
-  .empty-state h3,
-  .empty-state p {
-    margin: 0;
-  }
-
-  .empty-state p {
-    margin-top: 8px;
-    color: var(--reader-muted, #68657c);
-    font-size: 13px;
-  }
-
+  .latest-feed { min-width: 0; }
+  .feed-heading { padding-bottom: 22px; display: flex; align-items: end; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--reader-border); }
+  .section-kicker { color: var(--reader-accent); font-size: 11px; font-weight: 800; letter-spacing: .15em; }
+  h2 { margin: 8px 0 0; color: var(--reader-text); font-family: var(--font-display); font-size: clamp(30px, 3.2vw, 42px); line-height: 1.08; letter-spacing: -.055em; }
+  .feed-heading p { margin: 10px 0 0; color: var(--reader-muted); font-size: 15px; line-height: 1.5; }
+  .story-count { padding-bottom: 3px; color: var(--reader-muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .feed-controls { margin: 22px 0 26px; display: grid; grid-template-columns: 245px minmax(0, 1fr); align-items: center; gap: 20px; }
+  .search-field { height: 42px; padding: 0 12px; display: flex; align-items: center; gap: 9px; border: 1px solid var(--reader-border); background: var(--reader-surface); }
+  .search-field:focus-within { border-color: var(--reader-accent); }
+  .search-field svg { width: 17px; height: 17px; flex: 0 0 auto; stroke: var(--reader-muted); stroke-width: 1.8; stroke-linecap: round; }
+  .search-field input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--reader-text); font-size: 13px; }
+  .search-field input::placeholder { color: var(--reader-muted); }
+  .filter-list { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+  .filter-list button { min-height: 38px; padding: 0 13px; flex: 0 0 auto; border: 1px solid transparent; background: transparent; color: var(--reader-muted); font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+  .filter-list button:hover { color: var(--reader-accent); }
+  .filter-list button[aria-pressed="true"] { border-color: var(--reader-accent); background: var(--reader-accent); color: #fff; }
+  .feed-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .story-card { min-width: 0; border: 1px solid var(--reader-border); background: var(--reader-surface); transition: border-color .2s ease, transform .2s ease; }
+  .story-card[hidden] { display: none; }
+  .story-card:hover { border-color: var(--reader-accent); transform: translateY(-3px); }
+  .story-card a { height: 100%; display: flex; flex-direction: column; color: inherit; text-decoration: none; }
+  .story-image { aspect-ratio: 16 / 10; overflow: hidden; background: #18243a; }
+  .story-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+  .story-card:hover img { transform: scale(1.03); }
+  .story-content { min-height: 206px; padding: 20px; display: flex; flex-direction: column; }
+  .story-category { color: var(--reader-accent); font-size: 10px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+  .story-content h3 { margin: 10px 0 0; color: var(--reader-text); font-family: var(--font-display); font-size: 21px; line-height: 1.18; letter-spacing: -.035em; }
+  .story-summary { margin: 10px 0 0; display: -webkit-box; overflow: hidden; color: var(--reader-muted); font-size: 13px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .story-meta { margin: auto 0 0; padding-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--reader-muted); font-size: 11px; }
+  .no-results, .empty-state { padding: 50px 20px; border: 1px solid var(--reader-border); background: var(--reader-surface); color: var(--reader-muted); text-align: center; }
+  .no-results[hidden] { display: none; }
+  .empty-state h3 { margin: 0; color: var(--reader-text); font-family: var(--font-display); font-size: 26px; }
+  .empty-state p { margin: 8px 0 0; }
   @media (max-width: 1050px) {
-    .feed-layout {
-      grid-template-columns: minmax(0, 1fr) 246px;
-      gap: 24px;
-    }
-
-    .feed-link {
-      grid-template-columns: 172px minmax(0, 1fr);
-      gap: 18px;
-    }
+    .feed-controls { grid-template-columns: 1fr; gap: 12px; }
+    .search-field { max-width: 380px; }
+    .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-
-  @media (max-width: 900px) {
-    .feed-layout {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .feed-ad {
-      position: static;
-      padding-top: 6px;
-    }
+  @media (max-width: 650px) {
+    .feed-heading { align-items: start; flex-direction: column; gap: 12px; }
+    .feed-grid { grid-template-columns: minmax(0, 1fr); }
+    .story-content { min-height: 0; }
   }
-
-  @media (max-width: 600px) {
-    .feed-link {
-      min-height: 124px;
-      padding: 12px;
-      grid-template-columns: 124px minmax(0, 1fr);
-      gap: 14px;
-    }
-
-    .bubble-feed h3 {
-      margin: 7px 0 8px;
-      font-size: 15px;
-      line-height: 1.35;
-    }
-
-    .category {
-      font-size: 8px;
-    }
-
-    .meta {
-      font-size: 9px;
-    }
-
-  }
-
-  @media (max-width: 390px) {
-    .feed-link {
-      grid-template-columns: 106px minmax(0, 1fr);
-      gap: 12px;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .feed-item,
-    .feed-image img,
-    .bubble-feed h3 {
-      transition: none;
-    }
+    .story-card, .story-image img { transition: none; }
   }
 </style>

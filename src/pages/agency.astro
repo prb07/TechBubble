@@ -4,25 +4,14 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 ---
 
 <SiteLayout
-  title="Agency | TechBubble"
-  description="TechBubble Agency is coming soon."
-  bodyClass="coming-soon-page"
+  title="TechBubble Studio | TechBubble"
+  description="TechBubble Studio is in preparation. Explore the news while this section takes shape."
   skipHref="#coming-soon-content"
   skipLabel="Skip to page content"
 >
-  <ComingSoon section="Agency" />
+  <ComingSoon
+    section="Studio"
+    title="The studio is taking shape."
+    description="This space is being prepared. Details about TechBubble Studio and future collaborations will appear here when they’re ready."
+  />
 </SiteLayout>
-
-<style is:global>
-  * {
-    box-sizing: border-box;
-  }
-
-  body.coming-soon-page {
-    min-width: 320px;
-    min-height: 100vh;
-    margin: 0;
-    overflow-x: hidden;
-    background: var(--site-background, var(--reader-page, #faf7ff));
-  }
-</style>

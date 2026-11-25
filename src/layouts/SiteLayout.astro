@@ -1,6 +1,8 @@
 ---
 import AppBar from "../components/AppBar.astro";
 import Background from "../components/Background.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import "../styles/global.css";
 import "../styles/reading-modes.css";
 
 interface Props {
@@ -31,6 +33,10 @@ const {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <meta name="description" content={description} />
+  <meta name="theme-color" content="#101a2c" />
+  <meta property="og:site_name" content="TechBubble" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
 
   <link rel="preconnect" href="https://cdn.sanity.io" crossorigin />
 
@@ -39,7 +45,7 @@ const {
 
   <!-- Google Analytics -->
 
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-1M4CM5RS8K"></script>
 
   <script is:inline>
     window.dataLayer = window.dataLayer || [];
@@ -87,6 +93,8 @@ const {
   <AppBar />
 
   <slot />
+
+  <SiteFooter />
 
 </body>
 

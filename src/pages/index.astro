@@ -6,87 +6,67 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 ---
 
 <SiteLayout
-  title="TechBubble"
-  description="TechBubble - Latest technology news, AI, startups, cybersecurity and innovation."
+  title="TechBubble | Technology, in context"
+  description="Clear stories and perspective on artificial intelligence, cybersecurity, startups, products and the ideas shaping technology."
   bodyClass="home-page"
+  skipHref="#main-content"
 >
   <TrendingBar />
 
-  <main>
-    <section class="news-section" aria-label="Latest technology news">
+  <main id="main-content">
+    <header class="edition-intro">
+      <div class="intro-inner">
+        <div>
+          <p class="intro-kicker">THE TECHBUBBLE BRIEFING</p>
+          <h1>Technology moves fast.<br /><span>Make sense of it.</span></h1>
+        </div>
+        <p class="intro-copy">Reporting and perspectives on the stories shaping our connected world. Explore what matters across AI, security, startups and beyond.</p>
+      </div>
+    </header>
+
+    <section class="news-section" aria-labelledby="top-stories-heading">
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">THE FRONT PAGE</span>
+          <h2 id="top-stories-heading">What matters now</h2>
+        </div>
+        <a href="#latest-stories">Browse all stories</a>
+      </div>
       <NewsLayout />
     </section>
 
-    <section class="bubble-feed-section" aria-label="Bubble Feed">
+    <section class="latest-section" id="latest-stories" aria-label="Latest TechBubble stories">
       <LatestArticles />
     </section>
   </main>
 </SiteLayout>
 
-<style is:global>
-  * {
-    box-sizing: border-box;
-  }
-
-  html {
-    margin: 0;
-    padding: 0;
-    overflow-x: hidden;
-  }
-
-  body {
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    overflow-x: hidden;
-    color: var(--reader-text, #21184f);
-    font-family:
-      Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  }
-
-  main {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-  }
-
-  .news-section {
-    width: min(1240px, calc(100% - 40px));
-    margin: 26px auto 64px;
-  }
-
-  .bubble-feed-section {
-    width: min(
-      1580px,
-      calc(50% + min(620px, calc(50% - 20px)))
-    );
-    margin: 0 auto 80px;
-  }
-
-  html[data-reading-mode="soft"] body.home-page {
-    --site-background:
-      radial-gradient(
-        circle at 15% 55%,
-        rgba(255, 185, 210, 0.35),
-        transparent 30%
-      ),
-      radial-gradient(
-        circle at 85% 45%,
-        rgba(190, 170, 255, 0.35),
-        transparent 32%
-      ),
-      linear-gradient(135deg, #fffaf8 0%, #ffffff 45%, #faf5ff 100%);
-  }
-
+<style>
+  .edition-intro { border-bottom: 1px solid var(--reader-border); background: var(--reader-surface); }
+  .intro-inner { width: min(1320px, calc(100% - 48px)); margin-inline: auto; padding: 40px 0 42px; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(240px, .75fr); align-items: end; gap: 50px; }
+  .intro-kicker, .section-kicker { margin: 0 0 18px; color: var(--reader-accent); font-size: 11px; font-weight: 800; letter-spacing: .15em; }
+  h1 { margin: 0; color: var(--reader-text); font-family: var(--font-display); font-size: clamp(42px, 5vw, 70px); font-weight: 700; line-height: 1.03; letter-spacing: -.07em; }
+  h1 span { color: var(--reader-accent); }
+  .intro-copy { max-width: 390px; margin: 0 0 5px; padding-left: 23px; border-left: 3px solid #aaa6ff; color: var(--reader-muted); font-size: 16px; line-height: 1.7; }
+  .news-section, .latest-section { width: min(1320px, calc(100% - 48px)); margin-inline: auto; }
+  .news-section { padding-top: 40px; }
+  .latest-section { padding-top: 82px; scroll-margin-top: 24px; }
+  .section-heading { margin-bottom: 25px; padding-bottom: 18px; display: flex; align-items: end; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--reader-border); }
+  .section-kicker { display: block; margin-bottom: 7px; }
+  .section-heading h2 { margin: 0; color: var(--reader-text); font-family: var(--font-display); font-size: clamp(28px, 3vw, 37px); line-height: 1.1; letter-spacing: -.05em; }
+  .section-heading a { padding-bottom: 4px; color: var(--reader-accent); font-size: 13px; font-weight: 800; text-decoration-thickness: 1px; text-underline-offset: 4px; white-space: nowrap; }
   @media (max-width: 900px) {
-    .news-section {
-      width: calc(100% - 32px);
-      margin: 22px auto 48px;
-    }
-
-    .bubble-feed-section {
-      width: calc(100% - 16px);
-      margin-bottom: 64px;
-    }
+    .intro-inner { grid-template-columns: 1fr; gap: 25px; }
+    .intro-copy { max-width: 600px; }
+    .news-section { padding-top: 42px; }
+    .latest-section { padding-top: 64px; }
+  }
+  @media (max-width: 700px) {
+    .intro-inner, .news-section, .latest-section { width: calc(100% - 32px); }
+    .intro-inner { padding-block: 38px 44px; }
+    h1 { font-size: clamp(39px, 10vw, 56px); }
+    .intro-copy { padding-left: 15px; font-size: 15px; }
+    .section-heading { align-items: start; flex-direction: column; gap: 14px; }
+    .latest-section { padding-top: 58px; }
   }
 </style>

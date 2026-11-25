@@ -1,839 +1,176 @@
 ---
 const currentPath = Astro.url.pathname;
 const isNewsPage = currentPath === "/" || currentPath.startsWith("/article/");
-const isAgencyPage =
-  currentPath.startsWith("/agency") ||
-  currentPath.startsWith("/start-a-project");
+const isStudioPage = currentPath.startsWith("/agency") || currentPath.startsWith("/start-a-project");
 const isAboutPage = currentPath.startsWith("/about");
 ---
 
-<header class="appbar">
-  <div class="container">
-    <a href="/" class="logo">
-      <div class="logo-icon" aria-hidden="true">
-        <span></span>
-        <span></span>
-        <span></span>
-      </div>
-
-      <div class="logo-text">
-        <span class="logo-name">Tech<span>Bubble</span></span>
-        <small>Daily Tech Updates</small>
-      </div>
-    </a>
-
-    <nav aria-label="Primary navigation">
-      <a href="/" aria-current={isNewsPage ? "page" : undefined}>News</a>
-      <a href="/agency" aria-current={isAgencyPage ? "page" : undefined}>Agency</a>
-      <a href="/about" aria-current={isAboutPage ? "page" : undefined}>About</a>
-    </nav>
-
-    <div class="actions">
-      <div class="reading-mode-control" data-reading-mode-control>
-        <button
-          class="reading-mode-trigger"
-          type="button"
-          popovertarget="reading-mode-popover"
-          aria-label="Reading mode: Soft. Choose reading mode"
-          title="Choose reading mode"
-          data-reading-mode-trigger
-        >
-          <svg class="reading-eye" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path>
-            <circle cx="12" cy="12" r="2.8"></circle>
-          </svg>
-          <span class="current-mode-swatch" aria-hidden="true"></span>
-          <span class="reading-mode-label" data-reading-mode-label>Soft</span>
-          <svg class="reading-chevron" viewBox="0 0 20 20" aria-hidden="true">
-            <path d="m6 8 4 4 4-4"></path>
-          </svg>
-        </button>
-
-        <div
-          class="reading-mode-popover"
-          id="reading-mode-popover"
-          popover="auto"
-          aria-labelledby="reading-mode-title"
-          data-reading-mode-popover
-        >
-          <div class="popover-heading">
-            <span class="popover-eye" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path>
-                <circle cx="12" cy="12" r="2.8"></circle>
-              </svg>
-            </span>
-            <span>
-              <strong id="reading-mode-title">Eye comfort</strong>
-              <small>Choose your reading appearance</small>
-            </span>
-          </div>
-
-          <div class="mode-buttons" role="group" aria-label="Reading mode">
-            <button
-              class="mode-button"
-              type="button"
-              data-reading-mode-option="soft"
-              aria-pressed="true"
-            >
-              <span class="mode-swatch soft-swatch" aria-hidden="true"></span>
-              <span class="mode-copy">
-                <strong>Soft</strong>
-                <small>Clean, gentle light</small>
-              </span>
-              <svg class="mode-check" viewBox="0 0 20 20" aria-hidden="true">
-                <path d="m5 10 3 3 7-7"></path>
-              </svg>
-            </button>
-
-            <button
-              class="mode-button"
-              type="button"
-              data-reading-mode-option="paper"
-              aria-pressed="false"
-            >
-              <span class="mode-swatch paper-swatch" aria-hidden="true"></span>
-              <span class="mode-copy">
-                <strong>Paper</strong>
-                <small>Warm, low-glare sepia</small>
-              </span>
-              <svg class="mode-check" viewBox="0 0 20 20" aria-hidden="true">
-                <path d="m5 10 3 3 7-7"></path>
-              </svg>
-            </button>
-
-            <button
-              class="mode-button"
-              type="button"
-              data-reading-mode-option="night"
-              aria-pressed="false"
-            >
-              <span class="mode-swatch night-swatch" aria-hidden="true"></span>
-              <span class="mode-copy">
-                <strong>Night</strong>
-                <small>Comfortable in low light</small>
-              </span>
-              <svg class="mode-check" viewBox="0 0 20 20" aria-hidden="true">
-                <path d="m5 10 3 3 7-7"></path>
-              </svg>
-            </button>
-          </div>
-
-          <p class="sr-only" aria-live="polite" data-reading-mode-status></p>
-        </div>
-      </div>
-
-      <button class="search" type="button" aria-label="Search">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle
-            cx="11"
-            cy="11"
-            r="7"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          ></circle>
-          <path
-            d="M16.5 16.5 21 21"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-          ></path>
-        </svg>
-      </button>
-
-      <button class="menu" type="button" aria-label="Open navigation menu">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 7h16M4 12h16M4 17h16"></path>
-        </svg>
-      </button>
+<header class="site-header">
+  <div class="utility-bar">
+    <div class="header-shell utility-inner">
+      <span>TECHBUBBLE JOURNAL</span>
+      <span class="utility-message">A clearer view of technology and the world it shapes.</span>
+      <a href="/about">Our story</a>
     </div>
   </div>
+
+  <div class="header-shell masthead">
+    <a class="brand" href="/" aria-label="TechBubble home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="brand-type">Tech<span>Bubble</span><small>THE TECHNOLOGY JOURNAL</small></span>
+    </a>
+
+    <div class="masthead-right">
+      <p>Ideas. Industry. Innovation.</p>
+      <a class="search-link" href="/#latest-stories" aria-label="Search TechBubble stories">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"></circle><path d="m16 16 5 5"></path></svg>
+        <span>Search</span>
+      </a>
+
+      <details class="appearance-menu">
+        <summary aria-label="Choose reading mode" title="Choose reading mode">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path><circle cx="12" cy="12" r="2.7"></circle></svg>
+          <span>Display</span>
+        </summary>
+        <div class="appearance-panel" role="group" aria-label="Reading mode">
+          <p>Reading appearance</p>
+          <button type="button" data-mode-option="soft" aria-pressed="true"><span class="mode-dot soft-dot"></span>Light</button>
+          <button type="button" data-mode-option="paper" aria-pressed="false"><span class="mode-dot paper-dot"></span>Paper</button>
+          <button type="button" data-mode-option="night" aria-pressed="false"><span class="mode-dot night-dot"></span>Dark</button>
+        </div>
+      </details>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open navigation menu" title="Open navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg>
+        </summary>
+        <nav class="mobile-links" aria-label="Mobile navigation">
+          <a href="/">News</a>
+          <a href="/#latest-stories">Latest stories</a>
+          <a href="/#topics">Topics</a>
+          <a href="/about">About</a>
+          <a href="/agency">Studio</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+
+  <nav class="section-nav" aria-label="Primary navigation">
+    <div class="header-shell section-nav-inner">
+      <a href="/" aria-current={isNewsPage ? "page" : undefined}>News</a>
+      <a href="/?category=Artificial%20Intelligence#latest-stories">Artificial Intelligence</a>
+      <a href="/?category=Cybersecurity#latest-stories">Cybersecurity</a>
+      <a href="/?category=Startups#latest-stories">Startups</a>
+      <a href="/?category=Gadgets#latest-stories">Gadgets</a>
+      <a href="/agency" aria-current={isStudioPage ? "page" : undefined}>Studio</a>
+      <a href="/about" aria-current={isAboutPage ? "page" : undefined}>About</a>
+    </div>
+  </nav>
 </header>
 
-<!-- Keep the server-rendered label and pressed states in sync before paint. -->
-<script is:inline>
-  (() => {
-    const labels = { soft: "Soft", paper: "Paper", night: "Night" };
-    const requestedMode = document.documentElement.dataset.readingMode;
-    const mode = ["soft", "paper", "night"].includes(requestedMode)
-      ? requestedMode
-      : "soft";
-    const label = labels[mode];
-
-    document
-      .querySelectorAll("[data-reading-mode-control]")
-      .forEach((control) => {
-        const trigger = control.querySelector("[data-reading-mode-trigger]");
-        const currentLabel = control.querySelector("[data-reading-mode-label]");
-
-        trigger?.setAttribute(
-          "aria-label",
-          `Reading mode: ${label}. Choose reading mode`,
-        );
-
-        if (currentLabel) currentLabel.textContent = label;
-
-        control
-          .querySelectorAll("[data-reading-mode-option]")
-          .forEach((button) => {
-            button.setAttribute(
-              "aria-pressed",
-              String(button.dataset.readingModeOption === mode),
-            );
-          });
-      });
-  })();
-</script>
-
 <script>
-  const READING_MODE_KEY = "techbubble-reading-mode";
-  const READING_MODES = ["soft", "paper", "night"] as const;
-  const READING_MODE_LABELS = {
-    soft: "Soft",
-    paper: "Paper",
-    night: "Night",
-  } as const;
+  const modeKey = "techbubble-reading-mode";
+  const modes = ["soft", "paper", "night"];
 
-  type ReadingMode = (typeof READING_MODES)[number];
-
-  const isReadingMode = (value: string | null | undefined): value is ReadingMode =>
-    READING_MODES.some((mode) => mode === value);
-
-  const getCurrentMode = (): ReadingMode => {
-    const mode = document.documentElement.dataset.readingMode;
-    return isReadingMode(mode) ? mode : "soft";
-  };
-
-  function syncReadingModeControls(mode: ReadingMode) {
-    document
-      .querySelectorAll<HTMLElement>("[data-reading-mode-control]")
-      .forEach((control) => {
-        const trigger = control.querySelector<HTMLButtonElement>(
-          "[data-reading-mode-trigger]",
-        );
-        const currentLabel = control.querySelector<HTMLElement>(
-          "[data-reading-mode-label]",
-        );
-        const label = READING_MODE_LABELS[mode];
-
-        if (trigger) {
-          trigger.setAttribute(
-            "aria-label",
-            `Reading mode: ${label}. Choose reading mode`,
-          );
-        }
-
-        if (currentLabel) currentLabel.textContent = label;
-
-        control
-          .querySelectorAll<HTMLButtonElement>("[data-reading-mode-option]")
-          .forEach((button) => {
-            button.setAttribute(
-              "aria-pressed",
-              String(button.dataset.readingModeOption === mode),
-            );
-          });
-      });
+  function syncModes() {
+    const current = document.documentElement.dataset.readingMode || "soft";
+    document.querySelectorAll<HTMLButtonElement>("[data-mode-option]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.modeOption === current));
+    });
   }
 
-  function applyReadingMode(
-    requestedMode: string | null | undefined,
-    persist = true,
-    announce = false,
-  ) {
-    const mode: ReadingMode = isReadingMode(requestedMode)
-      ? requestedMode
-      : "soft";
-
-    document.documentElement.dataset.readingMode = mode;
-    syncReadingModeControls(mode);
-
-    if (persist) {
-      try {
-        localStorage.setItem(READING_MODE_KEY, mode);
-      } catch {
-        // The mode still applies to the current page when storage is blocked.
-      }
-    }
-
-    if (announce) {
-      document
-        .querySelectorAll<HTMLElement>("[data-reading-mode-status]")
-        .forEach((status) => {
-          status.textContent = `${READING_MODE_LABELS[mode]} reading mode applied.`;
-        });
-    }
+  function initAppearance() {
+    syncModes();
+    document.querySelectorAll<HTMLButtonElement>("[data-mode-option]").forEach((button) => {
+      if (button.dataset.ready === "true") return;
+      button.dataset.ready = "true";
+      button.addEventListener("click", () => {
+        const chosen = button.dataset.modeOption || "soft";
+        if (!modes.includes(chosen)) return;
+        document.documentElement.dataset.readingMode = chosen;
+        try { localStorage.setItem(modeKey, chosen); } catch { /* Optional preference. */ }
+        syncModes();
+        button.closest("details")?.removeAttribute("open");
+      });
+    });
   }
 
-  function initialiseReadingModeControl(control: HTMLElement) {
-    if (control.dataset.initialised === "true") return;
-    control.dataset.initialised = "true";
-
-    const trigger = control.querySelector<HTMLButtonElement>(
-      "[data-reading-mode-trigger]",
-    );
-    const popover = control.querySelector<HTMLElement>(
-      "[data-reading-mode-popover]",
-    );
-    const supportsPopover =
-      typeof HTMLElement.prototype.showPopover === "function";
-
-    const setFallbackOpen = (open: boolean) => {
-      if (!trigger || !popover || supportsPopover) return;
-
-      popover.toggleAttribute("data-fallback-open", open);
-      trigger.setAttribute("aria-expanded", String(open));
-    };
-
-    if (trigger && popover && !supportsPopover) {
-      trigger.setAttribute("aria-expanded", "false");
-      trigger.addEventListener("click", () => {
-        setFallbackOpen(popover.dataset.fallbackOpen !== "true");
-      });
-
-      document.addEventListener("click", (event) => {
-        if (
-          popover.dataset.fallbackOpen === "true" &&
-          event.target instanceof Node &&
-          !control.contains(event.target)
-        ) {
-          setFallbackOpen(false);
-        }
-      });
-
-      document.addEventListener("keydown", (event) => {
-        if (
-          event.key === "Escape" &&
-          popover.dataset.fallbackOpen === "true"
-        ) {
-          setFallbackOpen(false);
-          trigger.focus();
-        }
-      });
-    }
-
-    control
-      .querySelectorAll<HTMLButtonElement>("[data-reading-mode-option]")
-      .forEach((button) => {
-        button.addEventListener("click", () => {
-          applyReadingMode(button.dataset.readingModeOption, true, true);
-
-          if (popover && typeof popover.hidePopover === "function") {
-            popover.hidePopover();
-          } else {
-            setFallbackOpen(false);
-          }
-
-          trigger?.focus();
-        });
-      });
-  }
-
-  function initialiseReadingModeControls() {
-    document
-      .querySelectorAll<HTMLElement>("[data-reading-mode-control]")
-      .forEach(initialiseReadingModeControl);
-
-    applyReadingMode(getCurrentMode(), false);
-  }
-
-  initialiseReadingModeControls();
-  document.addEventListener("astro:page-load", initialiseReadingModeControls);
-
+  initAppearance();
+  document.addEventListener("astro:page-load", initAppearance);
   window.addEventListener("storage", (event) => {
-    if (event.key === READING_MODE_KEY) {
-      applyReadingMode(event.newValue, false);
+    if (event.key === modeKey && event.newValue && modes.includes(event.newValue)) {
+      document.documentElement.dataset.readingMode = event.newValue;
+      syncModes();
     }
   });
 </script>
 
 <style>
-  .appbar {
-    position: relative;
-    z-index: 20;
-  }
-
-  .container {
-    height: 82px;
-    max-width: 1320px;
-    margin: auto;
-    padding: 0 45px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--appbar-background, rgba(255, 255, 255, 0.25));
-    border-bottom: 1px solid var(--appbar-border, rgba(80, 60, 150, 0.08));
-    box-shadow: var(--appbar-shadow, none);
-    backdrop-filter: blur(20px);
-    transition:
-      background-color 0.25s ease,
-      border-color 0.25s ease,
-      box-shadow 0.25s ease;
-  }
-
-  .logo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    text-decoration: none;
-  }
-
-  .logo-name {
-    display: block;
-    margin: 0;
-    color: var(--appbar-text, #21184f);
-    font-size: 28px;
-    font-weight: 800;
-    letter-spacing: -1px;
-    line-height: 1;
-  }
-
-  .logo-name span {
-    color: var(--appbar-accent, #725cff);
-  }
-
-  .logo-text small {
-    display: block;
-    margin-top: 3px;
-    color: var(--appbar-muted, #73738a);
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 2px;
-  }
-
-  .logo-icon {
-    position: relative;
-    width: 38px;
-    height: 38px;
-  }
-
-  .logo-icon span {
-    position: absolute;
-    width: 14px;
-    height: 26px;
-    border-radius: 10px;
-    background: linear-gradient(180deg, #7b5cff, #b46cff);
-    transform: rotate(35deg);
-  }
-
-  .logo-icon span:nth-child(1) {
-    top: 8px;
-    left: 2px;
-  }
-
-  .logo-icon span:nth-child(2) {
-    top: 0;
-    left: 14px;
-    background: linear-gradient(180deg, #ff9dd5, #7b5cff);
-  }
-
-  .logo-icon span:nth-child(3) {
-    top: 10px;
-    left: 25px;
-    height: 22px;
-  }
-
-  nav {
-    display: flex;
-    align-items: center;
-    gap: 45px;
-  }
-
-  nav a {
-    color: var(--appbar-text, #252044);
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    opacity: 0.95;
-    transition: color 0.25s ease;
-  }
-
-  nav a:hover,
-  nav a[aria-current="page"] {
-    color: var(--appbar-accent, #6d4aff);
-  }
-
-  .actions {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .reading-mode-control {
-    display: flex;
-  }
-
-  .reading-mode-trigger,
-  .search,
-  .menu {
-    border: 0;
-    background: transparent;
-    color: var(--appbar-text, #21184f);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .reading-mode-trigger {
-    min-width: 108px;
-    height: 42px;
-    padding: 0 10px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    border: 1px solid var(--appbar-border, rgba(80, 60, 150, 0.12));
-    border-radius: 13px;
-    background: color-mix(
-      in srgb,
-      var(--appbar-background, #fff) 78%,
-      transparent
-    );
-    color: var(--appbar-text, #21184f);
-    font-size: 12px;
-    font-weight: 750;
-    transition:
-      border-color 0.2s ease,
-      background-color 0.2s ease,
-      transform 0.2s ease;
-  }
-
-  .reading-mode-trigger:hover {
-    border-color: color-mix(
-      in srgb,
-      var(--appbar-accent, #6d4aff) 35%,
-      transparent
-    );
-    background: color-mix(
-      in srgb,
-      var(--appbar-accent, #6d4aff) 9%,
-      var(--appbar-background, #fff)
-    );
-  }
-
-  .reading-eye {
-    width: 19px;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.8;
-  }
-
-  .current-mode-swatch {
-    width: 8px;
-    height: 8px;
-    flex: 0 0 auto;
-    border: 1px solid var(--reader-border, rgba(68, 57, 95, 0.18));
-    border-radius: 50%;
-    background: var(--reader-page, #fffaf5);
-  }
-
-  .reading-chevron {
-    width: 14px;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.8;
-  }
-
-  .reading-mode-popover {
-    position: fixed;
-    inset: 72px max(20px, calc((100vw - 1320px) / 2 + 45px)) auto auto;
-    width: min(284px, calc(100vw - 32px));
-    max-height: calc(
-      100dvh - 84px - env(safe-area-inset-bottom, 0px)
-    );
-    margin: 0;
-    padding: 14px;
-    display: none;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border: 1px solid var(--reader-border, rgba(109, 74, 255, 0.16));
-    border-radius: 20px;
-    background: var(
-      --reader-surface-raised,
-      var(--reader-surface, rgba(255, 253, 251, 0.98))
-    );
-    box-shadow: var(
-      --reader-popover-shadow,
-      0 22px 60px rgba(32, 24, 68, 0.22)
-    );
-    color: var(--reader-text, #29233f);
-    font-family:
-      Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    animation: popover-in 150ms ease-out;
-    backdrop-filter: blur(22px);
-  }
-
-  .reading-mode-popover:popover-open {
-    display: block;
-  }
-
-  .reading-mode-popover[data-fallback-open="true"] {
-    display: block;
-  }
-
-  .reading-mode-popover::backdrop {
-    background: transparent;
-  }
-
-  .popover-heading {
-    padding: 3px 4px 12px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .popover-heading strong,
-  .popover-heading small,
-  .mode-copy strong,
-  .mode-copy small {
-    display: block;
-  }
-
-  .popover-heading strong {
-    color: var(--reader-text, #29233f);
-    font-size: 13px;
-  }
-
-  .popover-heading small {
-    margin-top: 2px;
-    color: var(--reader-muted, #686176);
-    font-size: 10px;
-  }
-
-  .popover-eye {
-    width: 36px;
-    height: 36px;
-    display: grid;
-    flex: 0 0 auto;
-    place-items: center;
-    border-radius: 11px;
-    background: color-mix(
-      in srgb,
-      var(--reader-accent, #6d4aff) 12%,
-      transparent
-    );
-    color: var(--reader-accent, #6d4aff);
-  }
-
-  .popover-eye svg {
-    width: 21px;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.8;
-  }
-
-  .mode-buttons {
-    display: grid;
-    gap: 6px;
-  }
-
-  .mode-button {
-    width: 100%;
-    min-height: 52px;
-    padding: 8px 10px;
-    display: grid;
-    grid-template-columns: 14px minmax(0, 1fr) 18px;
-    align-items: center;
-    gap: 10px;
-    border: 1px solid transparent;
-    border-radius: 13px;
-    background: transparent;
-    color: var(--reader-muted, #686176);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .mode-button:hover {
-    background: color-mix(
-      in srgb,
-      var(--reader-accent, #6d4aff) 8%,
-      transparent
-    );
-  }
-
-  .mode-button[aria-pressed="true"] {
-    border-color: var(--reader-border, rgba(109, 74, 255, 0.16));
-    background: color-mix(
-      in srgb,
-      var(--reader-accent, #6d4aff) 12%,
-      var(--reader-surface, #fff)
-    );
-    color: var(--reader-text, #29233f);
-  }
-
-  .mode-swatch {
-    width: 13px;
-    height: 13px;
-    border: 1px solid rgba(68, 57, 95, 0.24);
-    border-radius: 50%;
-  }
-
-  .soft-swatch {
-    background: #fffaf5;
-  }
-
-  .paper-swatch {
-    background: #e4d4b5;
-  }
-
-  .night-swatch {
-    background: #211e31;
-  }
-
-  .mode-copy strong {
-    color: inherit;
-    font-size: 12px;
-  }
-
-  .mode-copy small {
-    margin-top: 2px;
-    color: var(--reader-muted, #686176);
-    font-size: 10px;
-  }
-
-  .mode-check {
-    width: 17px;
-    fill: none;
-    stroke: var(--reader-accent, #6d4aff);
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 2.4;
-    opacity: 0;
-  }
-
-  .mode-button[aria-pressed="true"] .mode-check {
-    opacity: 1;
-  }
-
-  .search {
-    width: 28px;
-    height: 28px;
-    padding: 0;
-  }
-
-  .search svg {
-    width: 100%;
-    height: 100%;
-  }
-
-  .menu {
-    width: 38px;
-    height: 38px;
-    padding: 7px;
-    display: none;
-    place-items: center;
-  }
-
-  .menu svg {
-    width: 100%;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-width: 1.8;
-  }
-
-  .reading-mode-trigger:focus-visible,
-  .mode-button:focus-visible,
-  .search:focus-visible,
-  .menu:focus-visible,
-  nav a:focus-visible,
-  .logo:focus-visible {
-    outline: 3px solid var(--appbar-accent, #6d4aff);
-    outline-offset: 3px;
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  @keyframes popover-in {
-    from {
-      opacity: 0;
-      transform: translateY(-5px) scale(0.98);
-    }
-  }
-
+  .site-header { position: relative; z-index: 30; background: var(--appbar-background); color: var(--appbar-text); border-bottom: 1px solid var(--appbar-border); }
+  .header-shell { width: min(1320px, calc(100% - 48px)); margin-inline: auto; }
+  .utility-bar { background: #101a2c; color: #d9e2f2; }
+  .utility-inner { min-height: 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px; font-size: 11px; font-weight: 700; letter-spacing: .11em; }
+  .utility-inner > span:first-child { color: #afaaff; white-space: nowrap; }
+  .utility-message { flex: 1; text-align: center; letter-spacing: .02em; font-weight: 500; }
+  .utility-inner a { color: inherit; text-decoration: none; white-space: nowrap; }
+  .utility-inner a:hover { color: #fff; }
+  .masthead { min-height: 92px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+  .brand-mark { position: relative; width: 38px; height: 38px; display: block; }
+  .brand-mark i { position: absolute; display: block; width: 18px; height: 18px; border-radius: 50%; background: #5f54e8; }
+  .brand-mark i:nth-child(1) { left: 0; top: 9px; }
+  .brand-mark i:nth-child(2) { left: 16px; top: 0; background: #95dff1; }
+  .brand-mark i:nth-child(3) { left: 18px; top: 18px; background: #263b91; }
+  .brand-type { display: block; color: var(--appbar-text); font-family: var(--font-display); font-size: 29px; font-weight: 700; letter-spacing: -.065em; line-height: 1; }
+  .brand-type > span { color: var(--appbar-accent); }
+  .brand-type small { display: block; margin-top: 6px; color: var(--appbar-muted); font-family: var(--font-body); font-size: 9px; font-weight: 800; letter-spacing: .2em; }
+  .masthead-right { display: flex; align-items: center; gap: 22px; }
+  .masthead-right > p { margin: 0 12px 0 0; color: var(--appbar-muted); font-family: var(--font-display); font-size: 13px; }
+  .search-link, .appearance-menu summary, .mobile-menu summary { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: var(--appbar-text); cursor: pointer; text-decoration: none; font-size: 13px; font-weight: 700; }
+  .search-link svg, .appearance-menu svg, .mobile-menu svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .search-link:hover, .appearance-menu summary:hover, .mobile-menu summary:hover { color: var(--appbar-accent); }
+  .appearance-menu, .mobile-menu { position: relative; }
+  .appearance-menu summary, .mobile-menu summary { list-style: none; }
+  .appearance-menu summary::-webkit-details-marker, .mobile-menu summary::-webkit-details-marker { display: none; }
+  .appearance-panel, .mobile-links { position: absolute; z-index: 40; top: calc(100% + 10px); right: 0; width: 220px; padding: 12px; display: grid; gap: 4px; border: 1px solid var(--reader-border); border-radius: 12px; background: var(--reader-surface); box-shadow: var(--reader-shadow); }
+  .appearance-panel p { margin: 2px 8px 8px; color: var(--reader-muted); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .appearance-panel button { min-height: 42px; padding: 8px 10px; display: flex; align-items: center; gap: 10px; border: 0; border-radius: 7px; background: transparent; color: var(--reader-text); font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; }
+  .appearance-panel button:hover, .appearance-panel button[aria-pressed="true"] { background: color-mix(in srgb, var(--reader-accent) 10%, var(--reader-surface)); }
+  .mode-dot { width: 16px; height: 16px; border: 1px solid #abb5c2; border-radius: 50%; }
+  .soft-dot { background: #fff; } .paper-dot { background: #e7dcc6; } .night-dot { background: #101a2c; }
+  .mobile-menu { display: none; }
+  .section-nav { border-top: 1px solid var(--appbar-border); }
+  .section-nav-inner { min-height: 46px; display: flex; align-items: stretch; gap: 34px; }
+  .section-nav a { position: relative; display: inline-flex; align-items: center; color: var(--appbar-muted); font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+  .section-nav a:hover, .section-nav a[aria-current="page"] { color: var(--appbar-text); }
+  .section-nav a[aria-current="page"]::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 3px; background: #655af0; content: ""; }
   @media (max-width: 900px) {
-    .container {
-      padding: 0 20px;
-    }
-
-    nav {
-      display: none;
-    }
-
-    .actions {
-      gap: 11px;
-    }
-
-    .reading-mode-trigger {
-      min-width: 42px;
-      width: 42px;
-      padding: 0;
-    }
-
-    .reading-mode-label,
-    .reading-chevron {
-      display: none;
-    }
-
-    .menu {
-      display: grid;
-    }
-
-    .logo-name {
-      font-size: 23px;
-    }
-
-    .reading-mode-popover {
-      right: 12px;
-      width: min(284px, calc(100vw - 24px));
-    }
+    .utility-message { display: none; }
+    .masthead { min-height: 76px; }
+    .masthead-right > p, .section-nav { display: none; }
+    .mobile-menu { display: block; }
+    .mobile-links a { padding: 11px 8px; border-radius: 6px; color: var(--reader-text); font-size: 14px; font-weight: 700; text-decoration: none; }
+    .mobile-links a:hover { background: color-mix(in srgb, var(--reader-accent) 9%, var(--reader-surface)); }
   }
-
-  @media (max-width: 520px) {
-    .container {
-      padding: 0 14px;
-    }
-
-    .logo {
-      gap: 8px;
-    }
-
-    .logo-name {
-      font-size: 21px;
-    }
-
-    .logo-text small {
-      letter-spacing: 1.5px;
-    }
-
-    .search {
-      display: none;
-    }
+  @media (max-width: 600px) {
+    .header-shell { width: calc(100% - 32px); }
+    .utility-inner { min-height: 28px; font-size: 9px; }
+    .masthead { min-height: 68px; }
+    .brand-type { font-size: 23px; }
+    .brand-type small { font-size: 7px; }
+    .brand-mark { transform: scale(.82); transform-origin: left center; width: 32px; }
+    .masthead-right { gap: 11px; }
+    .search-link span, .appearance-menu summary span { display: none; }
+    .search-link, .appearance-menu summary, .mobile-menu summary { width: 32px; min-height: 40px; }
+    .appearance-panel { right: -46px; }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .container,
-    .reading-mode-trigger,
-    .reading-mode-popover {
-      transition: none;
-      animation: none;
-    }
+  @media (max-width: 400px) {
+    .masthead { gap: 8px; }
+    .brand { gap: 5px; }
+    .brand-mark { width: 26px; transform: scale(.7); }
+    .brand-type { font-size: 20px; }
+    .brand-type small { font-size: 6px; }
+    .masthead-right { gap: 5px; }
+    .search-link, .appearance-menu summary, .mobile-menu summary { width: 28px; }
   }
 </style>

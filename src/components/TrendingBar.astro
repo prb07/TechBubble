@@ -1,193 +1,38 @@
-<div class="trend-wrapper">
-  <div class="side-gap"></div>
+---
+const topics = [
+  { label: "Artificial Intelligence", category: "Artificial Intelligence" },
+  { label: "Cybersecurity", category: "Cybersecurity" },
+  { label: "Startups", category: "Startups" },
+  { label: "Gadgets", category: "Gadgets" },
+  { label: "Software", category: "Software" },
+  { label: "Web Design", category: "Web Design" },
+  { label: "Product News", category: "Product News" },
+];
+---
 
-  <div class="trend-window">
-    <div class="trend-track">
-      <div class="trend-card">
-        <img src="/images/ai.webp">
-        <div>
-          <b>AI</b>
-          <p>The next wave of intelligent apps</p>
-        </div>
-      </div>
-
-      <div class="trend-card">
-        <img src="/images/cyber.webp">
-        <div>
-          <b>Cybersecurity</b>
-          <p>Zero trust is the new standard</p>
-        </div>
-      </div>
-
-      <div class="trend-card">
-        <img src="/images/startup.webp">
-        <div>
-          <b>Startups</b>
-          <p>Funding trends to watch</p>
-        </div>
-      </div>
-
-      <div class="trend-card">
-        <img src="/images/gadget.webp">
-        <div>
-          <b>Gadgets</b>
-          <p>Top 10 must-have tech</p>
-        </div>
-      </div>
-
-      <div class="trend-card">
-        <img src="/images/software.webp">
-        <div>
-          <b>Software</b>
-          <p>Open source tools worth trying</p>
-        </div>
-      </div>
-
-      <div class="trend-card">
-        <img src="/images/design.webp">
-        <div>
-          <b>Web Design</b>
-          <p>Design systems that scale</p>
-        </div>
-      </div>
-
-      <div class="trend-card">
-        <img src="/images/product.webp">
-        <div>
-          <b>Product News</b>
-          <p>What's new in tech</p>
-        </div>
-      </div>
-
-      <!-- duplicate -->
-      <div class="trend-card">
-        <img src="/images/ai.webp">
-        <div>
-          <b>AI</b>
-          <p>The next wave of intelligent apps</p>
-        </div>
-      </div>
-
-      <div class="trend-card">
-        <img src="/images/cyber.webp">
-        <div>
-          <b>Cybersecurity</b>
-          <p>Zero trust is the new standard</p>
-        </div>
-      </div>
-
-      <div class="trend-card">
-        <img src="/images/startup.webp">
-        <div>
-          <b>Startups</b>
-          <p>Funding trends to watch</p>
-        </div>
-      </div>
+<nav class="topic-bar" id="topics" aria-label="Browse news topics">
+  <div class="topic-inner">
+    <span class="topic-label">EXPLORE</span>
+    <div class="topic-links">
+      {topics.map((topic) => (
+        <a href={`/?category=${encodeURIComponent(topic.category)}#latest-stories`}>
+          {topic.label}
+        </a>
+      ))}
     </div>
   </div>
-
-  <div class="side-gap"></div>
-</div>
+</nav>
 
 <style>
-  .trend-wrapper {
-    width: 100%;
-    margin-top: 18px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-  }
-
-  .side-gap {
-    width: 55px;
-    flex-shrink: 0;
-  }
-
-  .trend-window {
-    flex: 1;
-    overflow: hidden;
-    border: 1px solid rgba(120, 90, 180, 0.12);
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.45);
-    backdrop-filter: blur(20px);
-  }
-
-  .trend-track {
-    width: max-content;
-    display: flex;
-    animation: scroll 35s linear infinite;
-  }
-
-  .trend-window:hover .trend-track {
-    animation-play-state: paused;
-  }
-
-  .trend-card {
-    min-width: 240px;
-    height: 75px;
-    padding: 10px 20px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    border-right: 1px solid rgba(120, 90, 180, 0.12);
-  }
-
-  .trend-card img {
-    width: 55px;
-    height: 55px;
-    border-radius: 12px;
-    object-fit: cover;
-  }
-
-  .trend-card b {
-    color: #21184f;
-    font-size: 14px;
-    font-weight: 700;
-  }
-
-  .trend-card p {
-    margin-top: 4px;
-    color: #77758a;
-    font-size: 11px;
-  }
-
-  :global(html[data-reading-mode="night"]) .trend-window {
-    border-color: rgba(174, 146, 255, 0.3);
-    background: rgba(18, 12, 36, 0.94);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.055),
-      0 14px 38px rgba(3, 1, 12, 0.34);
-  }
-
-  :global(html[data-reading-mode="night"]) .trend-card {
-    border-right-color: rgba(174, 146, 255, 0.2);
-  }
-
-  :global(html[data-reading-mode="night"]) .trend-card b {
-    color: #f8f5ff;
-  }
-
-  :global(html[data-reading-mode="night"]) .trend-card p {
-    color: #bdb5d1;
-  }
-
-  @keyframes scroll {
-    from {
-      transform: translateX(0);
-    }
-
-    to {
-      transform: translateX(-50%);
-    }
-  }
-
-  @media (max-width: 768px) {
-    .side-gap {
-      width: 15px;
-    }
-
-    .trend-card {
-      min-width: 210px;
-    }
+  .topic-bar { position: relative; z-index: 1; background: var(--reader-surface); border-bottom: 1px solid var(--reader-border); scroll-margin-top: 16px; }
+  .topic-inner { width: min(1320px, calc(100% - 48px)); margin-inline: auto; min-height: 50px; display: flex; align-items: center; gap: 28px; }
+  .topic-label { flex: 0 0 auto; color: var(--reader-accent); font-size: 10px; font-weight: 800; letter-spacing: .13em; }
+  .topic-links { min-width: 0; display: flex; align-items: stretch; gap: 30px; overflow-x: auto; scrollbar-width: none; }
+  .topic-links::-webkit-scrollbar { display: none; }
+  .topic-links a { min-height: 50px; display: inline-flex; align-items: center; flex: 0 0 auto; color: var(--reader-muted); font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .topic-links a:hover { color: var(--reader-accent); }
+  @media (max-width: 700px) {
+    .topic-inner { width: calc(100% - 32px); gap: 16px; }
+    .topic-links { gap: 22px; }
   }
 </style>

@@ -205,33 +205,6 @@ const pageDescription =
 
     <article class="article-story" aria-labelledby="article-title">
       <div class:list={["article-lead", { "article-lead--no-image": !imageUrl }]}>
-        {imageUrl && (
-          <figure class="hero-figure">
-            <div class="hero-media">
-              <img
-                src={imageUrl}
-                srcset={imageSrcSet}
-                sizes="(max-width: 700px) calc(100vw - 32px), (max-width: 900px) calc(100vw - 64px), (max-width: 1240px) calc(100vw - 436px), 780px"
-                alt={articleImage?.alt || article.title}
-                width="1440"
-                height="960"
-                loading="eager"
-                decoding="async"
-                fetchpriority="high"
-              />
-            </div>
-
-            {(articleImage?.caption || articleImage?.credit) && (
-              <figcaption>
-                {articleImage.caption && <span>{articleImage.caption}</span>}
-                {articleImage.credit && (
-                  <span class="image-credit">Photo: {articleImage.credit}</span>
-                )}
-              </figcaption>
-            )}
-          </figure>
-        )}
-
         <header class="article-header">
           <nav class="breadcrumb" aria-label="Breadcrumb">
             <a href="/">News</a>
@@ -241,6 +214,7 @@ const pageDescription =
 
           <span class="article-category">{category}</span>
           <h1 id="article-title">{article.title}</h1>
+          {article.description && <p class="article-dek">{article.description}</p>}
 
           <div class="meta-share-row">
             <div class="article-meta">
@@ -320,6 +294,33 @@ const pageDescription =
             </div>
           </div>
         </header>
+
+        {imageUrl && (
+          <figure class="hero-figure">
+            <div class="hero-media">
+              <img
+                src={imageUrl}
+                srcset={imageSrcSet}
+                sizes="(max-width: 700px) calc(100vw - 32px), (max-width: 1240px) calc(100vw - 64px), 1200px"
+                alt={articleImage?.alt || article.title}
+                width="1440"
+                height="960"
+                loading="eager"
+                decoding="async"
+                fetchpriority="high"
+              />
+            </div>
+
+            {(articleImage?.caption || articleImage?.credit) && (
+              <figcaption>
+                {articleImage.caption && <span>{articleImage.caption}</span>}
+                {articleImage.credit && (
+                  <span class="image-credit">Photo: {articleImage.credit}</span>
+                )}
+              </figcaption>
+            )}
+          </figure>
+        )}
       </div>
 
       <div class="article-layout">
@@ -347,19 +348,19 @@ const pageDescription =
 
       <aside class="article-sidebar" aria-label="Article sidebar">
         <div class="sidebar-sticky">
-          <section class="sidebar-ad" aria-label="Advertisement">
-            <span class="rail-label">Advertisement</span>
-            <a class="square-ad" href="/agency" aria-label="Visit TechBubble Agency">
+          <section class="sidebar-ad" aria-label="Studio promotion">
+            <span class="rail-label">Studio preview</span>
+            <a class="square-ad" href="/agency" aria-label="Visit TechBubble Studio">
               <img
                 src="/images/ad.jpg"
-                alt="TechBubble AI Art creative services"
+                alt="TechBubble AI Art graphic showing a robotic hand holding a butterfly"
                 width="1080"
                 height="1080"
                 loading="lazy"
                 decoding="async"
               />
             </a>
-            <a class="ad-followup" href="/agency">Explore TechBubble Agency</a>
+            <a class="ad-followup" href="/agency">Explore TechBubble Studio</a>
           </section>
 
           {relatedStories.length > 0 && (
@@ -516,3 +517,293 @@ const pageDescription =
   initialiseArticleShareControls();
   document.addEventListener("astro:page-load", initialiseArticleShareControls);
 </script>
+
+<style is:global>
+  body.article-page {
+    font-family: var(--font-body);
+  }
+
+  .article-page .article-shell {
+    width: min(1200px, calc(100% - 48px));
+    padding-bottom: 96px;
+  }
+
+  .article-page .article-lead,
+  .article-page .article-lead--no-image {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .article-page .article-header {
+    width: 100%;
+    max-width: 960px;
+    min-height: 0;
+    padding: 20px 0 36px;
+    justify-content: flex-start;
+  }
+
+  .article-page .breadcrumb {
+    margin-bottom: 28px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .article-page .breadcrumb a {
+    color: var(--reader-muted);
+    text-decoration: none;
+  }
+
+  .article-page .breadcrumb a:hover {
+    color: var(--reader-accent);
+  }
+
+  .article-page .article-category {
+    width: fit-content;
+    padding: 6px 10px;
+    border-left: 3px solid var(--reader-accent);
+    background: color-mix(in srgb, var(--reader-accent) 10%, transparent);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+  }
+
+  .article-page .article-category::after {
+    display: none;
+  }
+
+  .article-page .article-header h1 {
+    margin-top: 20px;
+    font-family: var(--font-display);
+    font-size: clamp(38px, 5.4vw, 72px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.055em;
+  }
+
+  .article-page .article-dek {
+    max-width: 760px;
+    margin: 20px 0 0;
+    color: var(--reader-muted);
+    font-size: clamp(17px, 1.7vw, 21px);
+    line-height: 1.58;
+  }
+
+  .article-page .meta-share-row {
+    width: 100%;
+    margin-top: 32px;
+    padding: 18px 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .article-page .author-mark {
+    border-radius: 2px;
+    background: var(--reader-accent-strong, var(--reader-accent));
+    box-shadow: none;
+  }
+
+  .article-page .article-meta strong {
+    font-size: 13px;
+  }
+
+  .article-page .meta-line {
+    font-size: 12px;
+  }
+
+  .article-page .share-cluster {
+    width: auto;
+    justify-content: flex-start;
+    gap: 14px;
+  }
+
+  .article-page .share-button,
+  .article-page .share-button.facebook-button,
+  .article-page .share-button.x-button,
+  .article-page .share-button.native-share-button {
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--reader-border);
+    border-radius: 2px;
+    background: var(--reader-surface);
+    box-shadow: none;
+    color: var(--reader-text);
+  }
+
+  .article-page .share-button:hover {
+    border-color: var(--reader-accent);
+    color: var(--reader-accent);
+    box-shadow: none;
+    transform: none;
+  }
+
+  .article-page .hero-figure {
+    width: 100%;
+    max-width: none;
+  }
+
+  .article-page .hero-media {
+    border-radius: 2px;
+    box-shadow: none;
+  }
+
+  .article-page .hero-media img {
+    aspect-ratio: 16 / 9;
+  }
+
+  .article-page .hero-figure figcaption {
+    padding: 12px 0;
+    font-size: 11px;
+  }
+
+  .article-page .article-layout {
+    margin-top: 38px;
+    grid-template-columns: minmax(0, 800px) minmax(250px, 300px);
+    gap: clamp(28px, 4vw, 54px);
+  }
+
+  .article-page .reading-surface {
+    width: 100%;
+    padding: clamp(28px, 4vw, 48px);
+    border-radius: 2px;
+    box-shadow: none;
+  }
+
+  .article-page .article-prose h2,
+  .article-page .article-prose h3 {
+    font-family: var(--font-display);
+  }
+
+  .article-page .article-footer {
+    width: 100%;
+  }
+
+  .article-page .sidebar-sticky {
+    gap: 32px;
+  }
+
+  .article-page .square-ad {
+    border-radius: 2px;
+    box-shadow: none;
+  }
+
+  .article-page .rail-heading::after {
+    width: 56px;
+    border-radius: 0;
+    background: var(--reader-accent);
+  }
+
+  .article-page .rail-heading h2,
+  .article-page .related-copy strong {
+    font-family: var(--font-display);
+  }
+
+  .article-page .related-card img,
+  .article-page .related-image-fallback {
+    border-radius: 2px;
+  }
+
+  @media (max-width: 1050px) {
+    .article-page .article-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .article-page .sidebar-sticky {
+      position: static;
+      grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .article-page .article-shell {
+      width: calc(100% - 32px);
+      padding-bottom: 60px;
+    }
+
+    .article-page .article-header {
+      padding: 16px 0 26px;
+    }
+
+    .article-page .breadcrumb {
+      margin-bottom: 22px;
+    }
+
+    .article-page .article-header h1 {
+      font-size: clamp(34px, 8.4vw, 48px);
+      letter-spacing: -0.045em;
+    }
+
+    .article-page .article-dek {
+      margin-top: 16px;
+      font-size: 17px;
+    }
+
+    .article-page .meta-share-row {
+      margin-top: 26px;
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .article-page .share-cluster {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .article-page .share-button,
+    .article-page .share-button.facebook-button,
+    .article-page .share-button.x-button,
+    .article-page .share-button.native-share-button {
+      width: 42px;
+      height: 42px;
+    }
+
+    .article-page .hero-media img {
+      aspect-ratio: 4 / 3;
+    }
+
+    .article-page .article-layout {
+      margin-top: 24px;
+    }
+
+    .article-page .reading-surface {
+      padding: 28px 22px;
+    }
+
+    .article-page .sidebar-sticky {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 380px) {
+    .article-page .share-cluster {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+
+  @media print {
+    .article-page .article-shell,
+    .article-page .reading-surface {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .article-page .article-header {
+      padding: 0 0 24px;
+    }
+
+    .article-page .article-header h1 {
+      font-size: 42px;
+    }
+
+    .article-page .article-layout {
+      display: block;
+    }
+  }
+</style>
