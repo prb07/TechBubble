@@ -3,6 +3,13 @@ import NewsLayout from "../components/NewsLayout.astro";
 import LatestArticles from "../components/LatestArticles.astro";
 import TrendingBar from "../components/TrendingBar.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
+
+const adImage = import.meta.env.PUBLIC_HOME_HERO_AD_IMAGE?.trim() || "";
+const adMobileImage = import.meta.env.PUBLIC_HOME_HERO_AD_MOBILE_IMAGE?.trim() || "";
+const adUrl = import.meta.env.PUBLIC_HOME_HERO_AD_URL?.trim() || "";
+const adAlt = import.meta.env.PUBLIC_HOME_HERO_AD_ALT?.trim() || "TechBubble advertisement";
+const isWebUrl = (value: string) => /^https?:\/\//i.test(value) || (value.startsWith("/") && !value.startsWith("//"));
+const hasHeroAd = isWebUrl(adImage) && isWebUrl(adUrl);
 ---
 
 <SiteLayout
@@ -14,14 +21,27 @@ import SiteLayout from "../layouts/SiteLayout.astro";
   <TrendingBar />
 
   <main id="main-content">
-    <header class="edition-intro">
-      <div class="intro-inner">
-        <div>
-          <p class="intro-kicker">THE TECHBUBBLE BRIEFING</p>
-          <h1>Technology moves fast.<br /><span>Make sense of it.</span></h1>
+    <header class:list={["edition-intro", { "edition-intro--ad": hasHeroAd }]}>
+      {hasHeroAd ? (
+        <div class="intro-ad-shell" aria-label="Advertisement">
+          <h1 class="sr-only">TechBubble technology news</h1>
+          <span class="intro-ad-label">Advertisement</span>
+          <a class="intro-ad-link" href={adUrl} rel="sponsored">
+            <picture>
+              {isWebUrl(adMobileImage) && <source media="(max-width: 700px)" srcset={adMobileImage} />}
+              <img src={adImage} alt={adAlt} loading="eager" decoding="async" />
+            </picture>
+          </a>
         </div>
-        <p class="intro-copy">Reporting and perspectives on the stories shaping our connected world. Explore what matters across AI, security, startups and beyond.</p>
-      </div>
+      ) : (
+        <div class="intro-inner">
+          <div>
+            <p class="intro-kicker">THE TECHBUBBLE BRIEFING</p>
+            <h1>Technology moves fast.<br /><span>Make sense of it.</span></h1>
+          </div>
+          <p class="intro-copy">Reporting and perspectives on the stories shaping our connected world. Explore what matters across AI, security, startups and beyond.</p>
+        </div>
+      )}
     </header>
 
     <section class="news-section" aria-labelledby="top-stories-heading">
@@ -50,7 +70,24 @@ import SiteLayout from "../layouts/SiteLayout.astro";
   h1 { margin: 0; color: var(--reader-text); font-family: var(--font-display); font-size: clamp(42px, 5vw, 70px); font-weight: 700; line-height: 1.03; letter-spacing: -.07em; }
   h1 span { color: var(--reader-accent); }
   .intro-copy { max-width: 390px; margin: 0 0 5px; padding-left: 23px; border-left: 3px solid #aaa6ff; color: var(--reader-muted); font-size: 16px; line-height: 1.7; }
-  .news-section, .latest-section { width: min(1480px, calc(100% - 48px)); margin-inline: auto; }
+  .intro-inner h1 { animation: briefing-title-enter 850ms cubic-bezier(.22, 1, .36, 1) both; }
+  .intro-inner .intro-copy { animation: briefing-copy-enter 850ms cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes briefing-title-enter {
+    from { transform: translateY(-30px); }
+    to { transform: translateY(0); }
+  }
+  @keyframes briefing-copy-enter {
+    from { transform: translateY(30px); }
+    to { transform: translateY(0); }
+  }
+  .intro-ad-shell { position: relative; width: min(1480px, calc(100% - 48px)); height: clamp(240px, 18vw, 280px); margin-inline: auto; }
+  .intro-ad-label { position: absolute; z-index: 1; top: 12px; left: 12px; padding: 5px 8px; border-radius: 3px; background: rgba(16, 26, 44, .82); color: #fff; font-size: 12px; font-weight: 700; }
+  .intro-ad-link, .intro-ad-link picture, .intro-ad-link img { width: 100%; height: 100%; display: block; }
+  .intro-ad-link { background: var(--reader-page, #f4f6fa); }
+  .intro-ad-link img { object-fit: contain; }
+  .intro-ad-link:focus-visible { outline: 3px solid var(--reader-accent); outline-offset: -5px; }
+  .news-section { width: min(1240px, calc(100% - 48px)); margin-inline: auto; }
+  .latest-section { width: min(1480px, calc(100% - 48px)); margin-inline: auto; }
   .news-section { padding-top: 40px; }
   .latest-section { padding-top: 82px; scroll-margin-top: 24px; }
   .section-heading { margin-bottom: 25px; padding-bottom: 18px; display: flex; align-items: end; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--reader-border); }
@@ -62,16 +99,21 @@ import SiteLayout from "../layouts/SiteLayout.astro";
   .section-heading a { padding-bottom: 4px; color: var(--reader-accent); font-size: 13px; font-weight: 800; text-decoration-thickness: 1px; text-underline-offset: 4px; white-space: nowrap; }
   @media (max-width: 900px) {
     .intro-inner { grid-template-columns: 1fr; gap: 25px; }
+    .intro-ad-shell { height: 320px; }
     .intro-copy { max-width: 600px; }
     .news-section { padding-top: 42px; }
     .latest-section { padding-top: 64px; }
   }
   @media (max-width: 700px) {
     .intro-inner, .news-section, .latest-section { width: calc(100% - 32px); }
+    .intro-ad-shell { width: calc(100% - 32px); height: 300px; }
     .intro-inner { padding-block: 38px 44px; }
     h1 { font-size: clamp(39px, 10vw, 56px); }
     .intro-copy { padding-left: 15px; font-size: 15px; }
     .section-heading { align-items: start; flex-direction: column; gap: 14px; }
     .latest-section { padding-top: 58px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .intro-inner h1, .intro-inner .intro-copy { animation: none; }
   }
 </style>

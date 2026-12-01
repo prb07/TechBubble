@@ -109,11 +109,6 @@ const slides = articles.map((article) => ({
     let isPaused = false;
     let pointerStartX: number | undefined;
 
-    const updateHeight = () => {
-      const currentLink = slides[activeIndex]?.querySelector<HTMLElement>("[data-flash-link]");
-      if (currentLink) viewport.style.height = `${currentLink.getBoundingClientRect().height}px`;
-    };
-
     const update = () => {
       track.style.transform = `translate3d(-${activeIndex * 100}%, 0, 0)`;
       slides.forEach((slide, index) => {
@@ -125,7 +120,6 @@ const slides = articles.map((article) => ({
         else link?.setAttribute("tabindex", "-1");
       });
       if (position) position.textContent = `${activeIndex + 1} / ${slides.length}`;
-      updateHeight();
     };
 
     const goTo = (index: number) => {
@@ -160,7 +154,6 @@ const slides = articles.map((article) => ({
     const cleanup = () => {
       stop();
       document.removeEventListener("visibilitychange", handleVisibility);
-      window.removeEventListener("resize", updateHeight);
     };
 
     previous?.addEventListener("click", () => { goTo(activeIndex - 1); start(); });
@@ -191,11 +184,6 @@ const slides = articles.map((article) => ({
     });
     viewport.addEventListener("pointercancel", () => { pointerStartX = undefined; });
 
-    slides.forEach((slide) => {
-      slide.querySelector("img")?.addEventListener("load", updateHeight);
-    });
-    window.addEventListener("resize", updateHeight);
-
     document.addEventListener("visibilitychange", handleVisibility);
     document.addEventListener("astro:before-swap", cleanup, { once: true });
     updateToggle();
@@ -212,38 +200,39 @@ const slides = articles.map((article) => ({
 </script>
 
 <style>
-  .flashfeed { --flash-navy: #14213a; position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--reader-border); background: var(--flash-navy); }
-  .feed-heading { min-height: 49px; padding: 9px 12px 9px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgba(255,255,255,.16); background: #101a2c; }
+  .flashfeed { --flash-navy: #14213a; position: relative; isolation: isolate; height: 430px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--reader-border); border-radius: 18px; background: var(--flash-navy); box-shadow: var(--reader-shadow); }
+  .feed-heading { min-height: 49px; padding: 9px 12px 9px 14px; display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgba(255,255,255,.16); background: #101a2c; }
   .feed-label { color: #b5eff1; font-size: 10px; font-weight: 800; letter-spacing: .14em; }
   .feed-controls { display: flex; align-items: center; gap: 7px; color: #d9e7f4; font-size: 10px; }
   .feed-controls button { min-width: 28px; height: 27px; padding: 0 7px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
   .feed-controls button:hover { border-color: #b5eff1; color: #b5eff1; }
   .feed-controls button:focus-visible, .flashfeed-viewport:focus-visible { outline: 2px solid #b5eff1; outline-offset: 2px; }
   .feed-controls .pause-button { min-width: 48px; color: #b5eff1; }
-  .flashfeed-viewport { overflow: hidden; touch-action: pan-y; cursor: grab; transition: height 400ms ease; }
+  .flashfeed-viewport { min-height: 0; flex: 1 1 auto; overflow: hidden; touch-action: pan-y; cursor: grab; }
   .flashfeed-viewport:active { cursor: grabbing; }
-  .flashfeed-track { display: flex; align-items: flex-start; transition: transform 560ms cubic-bezier(.22,1,.36,1); will-change: transform; }
-  .flashfeed-slide { min-width: 100%; opacity: .65; transition: opacity 300ms ease; }
+  .flashfeed-track { height: 100%; display: flex; transition: transform 560ms cubic-bezier(.22,1,.36,1); will-change: transform; }
+  .flashfeed-slide { min-width: 100%; height: 100%; opacity: .65; transition: opacity 300ms ease; }
   .flashfeed-slide.is-active { opacity: 1; }
-  .slide-link { position: relative; display: block; overflow: hidden; color: inherit; text-decoration: none; }
+  .slide-link { position: relative; height: 100%; display: block; overflow: hidden; color: inherit; text-decoration: none; }
   .slide-link:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
-  .slide-image { position: relative; overflow: hidden; background: #1a2945; }
+  .slide-image { position: relative; height: 100%; overflow: hidden; background: #1a2945; }
   .slide-image::after { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(8,15,29,.12) 55%, rgba(8,15,29,.96) 100%); content: ""; }
-  .slide-image img { width: 100%; height: auto; display: block; }
+  .slide-image img { width: 100%; height: 100%; display: block; object-fit: cover; }
   .slide-content { position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; min-width: 0; padding: clamp(24px,3.2vw,42px); display: flex; flex-direction: column; justify-content: flex-end; color: #fff; }
   .category { width: fit-content; padding: 6px 8px; background: #b5eff1; color: #14213a; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
   h2 { max-width: 620px; margin: 17px 0 18px; color: #fff; font-family: var(--font-display); font-size: clamp(25px,3vw,41px); line-height: 1.08; letter-spacing: -.045em; }
   .meta { margin: 0; color: #cbd8e7; font-size: 12px; }
-  .empty-state { min-height: 390px; padding: 32px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; }
+  .empty-state { min-height: 0; flex: 1 1 auto; padding: 32px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; }
   .empty-state h2 { margin-bottom: 8px; }
   .empty-state p { margin: 0; color: rgba(255,255,255,.78); font-size: 14px; }
   @media (max-width: 700px) {
+    .flashfeed { height: 350px; }
     .feed-heading { min-height: 45px; }
     .feed-controls { gap: 4px; }
     .feed-controls button { min-width: 25px; height: 25px; padding-inline: 5px; }
     .feed-controls .pause-button { min-width: 43px; }
-    .slide-content { position: relative; padding: 16px 20px 20px; background: #101a2c; }
+    .slide-content { padding: 16px 20px 20px; }
     h2 { margin: 11px 0 12px; font-size: clamp(22px,6.2vw,30px); }
   }
-  @media (prefers-reduced-motion: reduce) { .flashfeed-viewport, .flashfeed-track, .flashfeed-slide { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .flashfeed-track, .flashfeed-slide { transition: none; } }
 </style>
