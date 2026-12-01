@@ -2,6 +2,7 @@
 import { defineQuery } from "groq";
 import type { SanityImageSource } from "@sanity/image-url";
 import { sanityClient, urlFor } from "../lib/sanity";
+import RelativeTime from "./RelativeTime.astro";
 
 interface FeedArticle {
   _id: string;
@@ -10,7 +11,6 @@ interface FeedArticle {
   slug: string;
   category?: string;
   author?: string;
-  readTime?: string;
   publishedAt?: string;
   image?: SanityImageSource & { alt?: string };
 }
@@ -28,7 +28,6 @@ const BUBBLE_FEED_QUERY = defineQuery(/* groq */ `
     "slug": slug.current,
     category,
     author,
-    readTime,
     "publishedAt": coalesce(publishedAt, _createdAt),
     image { asset, alt, hotspot, crop }
   }
@@ -41,20 +40,12 @@ try {
   console.error("Unable to load TechBubble articles", error);
 }
 
-const formatDate = (value?: string) => {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(date);
-};
-
 const feed = articles.map((article) => ({
   ...article,
   imageUrl: article.image
     ? urlFor(article.image).width(800).height(500).fit("crop").auto("format").url()
     : "/images/ai.webp",
   imageAlt: article.image?.alt || article.title,
-  formattedDate: formatDate(article.publishedAt),
 }));
 
 const filters = [
@@ -116,7 +107,7 @@ const filters = [
                 {article.description && <p class="story-summary">{article.description}</p>}
                 <p class="story-meta">
                   <span>{article.author || "TechBubble Editorial"}</span>
-                  {article.formattedDate && <><span aria-hidden="true">·</span><time datetime={article.publishedAt}>{article.formattedDate}</time></>}
+                  {article.publishedAt && <><span aria-hidden="true">&middot;</span><RelativeTime value={article.publishedAt} /></>}
                 </p>
               </div>
             </a>

@@ -12,27 +12,89 @@ const topics = [
 
 <nav class="topic-bar" id="topics" aria-label="Browse news topics">
   <div class="topic-inner">
-    <span class="topic-label">EXPLORE</span>
-    <div class="topic-links">
-      {topics.map((topic) => (
-        <a href={`/?category=${encodeURIComponent(topic.category)}#latest-stories`}>
-          {topic.label}
-        </a>
-      ))}
+    <div class="topic-viewport" data-topic-ticker>
+      <div class="topic-track">
+        <div class="topic-group" data-topic-group>
+          <span class="topic-label">EXPLORE</span>
+          {topics.map((topic) => (
+            <a href={`/?category=${encodeURIComponent(topic.category)}#latest-stories`}>
+              {topic.label}
+            </a>
+          ))}
+        </div>
+
+        <div class="topic-group topic-group-copy" aria-hidden="true">
+          <span class="topic-label">EXPLORE</span>
+          {topics.map((topic) => (
+            <a href={`/?category=${encodeURIComponent(topic.category)}#latest-stories`} tabindex="-1">
+              {topic.label}
+            </a>
+          ))}
+        </div>
+      </div>
     </div>
   </div>
 </nav>
 
+<script>
+  function initialiseTopicTickers() {
+    document.querySelectorAll<HTMLElement>("[data-topic-ticker]").forEach((ticker) => {
+      if (ticker.dataset.ready === "true") return;
+      ticker.dataset.ready = "true";
+
+      const group = ticker.querySelector<HTMLElement>("[data-topic-group]");
+      if (!group) return;
+
+      const update = () => {
+        ticker.classList.toggle("is-overflowing", group.scrollWidth > ticker.clientWidth + 1);
+      };
+
+      const observer = new ResizeObserver(update);
+      observer.observe(ticker);
+      observer.observe(group);
+      update();
+      document.addEventListener("astro:before-swap", () => observer.disconnect(), { once: true });
+    });
+  }
+
+  initialiseTopicTickers();
+  document.addEventListener("astro:page-load", initialiseTopicTickers);
+</script>
+
 <style>
-  .topic-bar { position: relative; z-index: 1; background: var(--reader-surface); border-bottom: 1px solid var(--reader-border); scroll-margin-top: 16px; }
-  .topic-inner { width: min(1320px, calc(100% - 48px)); margin-inline: auto; min-height: 50px; display: flex; align-items: center; gap: 28px; }
-  .topic-label { flex: 0 0 auto; color: var(--reader-accent); font-size: 10px; font-weight: 800; letter-spacing: .13em; }
-  .topic-links { min-width: 0; display: flex; align-items: stretch; gap: 30px; overflow-x: auto; scrollbar-width: none; }
-  .topic-links::-webkit-scrollbar { display: none; }
-  .topic-links a { min-height: 50px; display: inline-flex; align-items: center; flex: 0 0 auto; color: var(--reader-muted); font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; }
-  .topic-links a:hover { color: var(--reader-accent); }
+  .topic-bar { position: relative; z-index: 1; overflow: hidden; border-bottom: 1px solid var(--reader-border); background: var(--reader-surface); scroll-margin-top: 16px; }
+  .topic-inner { width: min(1480px, calc(100% - 48px)); min-height: 50px; margin-inline: auto; display: flex; align-items: center; }
+  .topic-viewport { width: 100%; min-width: 0; overflow: hidden; }
+  .topic-track { display: flex; width: max-content; }
+  .topic-group { min-height: 50px; display: flex; align-items: stretch; gap: 30px; padding-right: 30px; }
+  .topic-group-copy { display: none; }
+  .topic-label { display: inline-flex; align-items: center; flex: 0 0 auto; color: var(--reader-accent); font-size: 10px; font-weight: 800; letter-spacing: .13em; }
+  .topic-group a { min-height: 50px; display: inline-flex; align-items: center; flex: 0 0 auto; color: var(--reader-muted); font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .topic-group a:hover { color: var(--reader-accent); }
+
+  .topic-viewport.is-overflowing {
+    mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+  }
+
+  .topic-viewport.is-overflowing .topic-track { animation: topic-scroll 25s linear infinite; }
+  .topic-viewport.is-overflowing .topic-group-copy { display: flex; }
+  .topic-viewport.is-overflowing:hover .topic-track,
+  .topic-viewport.is-overflowing:focus-within .topic-track { animation-play-state: paused; }
+
+  @keyframes topic-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
   @media (max-width: 700px) {
-    .topic-inner { width: calc(100% - 32px); gap: 16px; }
-    .topic-links { gap: 22px; }
+    .topic-inner { width: calc(100% - 32px); }
+    .topic-group { gap: 22px; padding-right: 22px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .topic-viewport.is-overflowing { overflow-x: auto; mask-image: none; scrollbar-width: none; }
+    .topic-viewport.is-overflowing::-webkit-scrollbar { display: none; }
+    .topic-viewport.is-overflowing .topic-track { animation: none; }
+    .topic-viewport.is-overflowing .topic-group-copy { display: none; }
   }
 </style>

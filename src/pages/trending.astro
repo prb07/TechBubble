@@ -1,0 +1,176 @@
+---
+import type { SanityImageSource } from "@sanity/image-url";
+import { defineQuery } from "groq";
+import RelativeTime from "../components/RelativeTime.astro";
+import TrendingBar from "../components/TrendingBar.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { sanityClient, urlFor } from "../lib/sanity";
+
+interface TrendingArticle {
+  _id: string;
+  title: string;
+  description?: string;
+  slug: string;
+  category?: string;
+  author?: string;
+  featured?: boolean;
+  publishedAt?: string;
+  image?: SanityImageSource & { alt?: string };
+}
+
+const TRENDING_PAGE_QUERY = defineQuery(/* groq */ `
+  *[
+    _type == "article" &&
+    !(_id in path("drafts.**")) &&
+    defined(title) &&
+    defined(slug.current)
+  ] | order(featured desc, coalesce(publishedAt, _createdAt) desc, _id asc)[0...12] {
+    _id,
+    title,
+    description,
+    "slug": slug.current,
+    category,
+    author,
+    featured,
+    "publishedAt": coalesce(publishedAt, _createdAt),
+    image { asset, alt, hotspot, crop }
+  }
+`);
+
+let articles: TrendingArticle[] = [];
+
+try {
+  articles = await sanityClient.fetch<TrendingArticle[]>(TRENDING_PAGE_QUERY);
+} catch (error) {
+  console.error("Unable to load the trending page", error);
+}
+
+const stories = articles.map((article) => ({
+  ...article,
+  imageUrl: article.image
+    ? urlFor(article.image).width(1100).height(700).fit("crop").auto("format").url()
+    : "/images/ai.webp",
+  imageAlt: article.image?.alt || article.title,
+}));
+---
+
+<SiteLayout
+  title="What's on trending? | TechBubble"
+  description="Follow the technology stories trending now across artificial intelligence, products, security, startups and more."
+  bodyClass="trending-page"
+  skipHref="#trending-content"
+  skipLabel="Skip to trending stories"
+>
+  <TrendingBar />
+
+  <main id="trending-content">
+    <header class="trending-hero">
+      <div class="hero-inner">
+        <p class="eyebrow">TRENDING NOW</p>
+        <h1>What's on <span>trending?</span></h1>
+        <p class="hero-copy">The technology stories drawing attention right now, selected from across TechBubble.</p>
+      </div>
+    </header>
+
+    <section class="trending-feed" aria-labelledby="trending-feed-title">
+      <div class="feed-heading">
+        <div>
+          <p class="eyebrow">THE CURRENT</p>
+          <h2 id="trending-feed-title">Stories people are following</h2>
+        </div>
+        <span>{stories.length} {stories.length === 1 ? "story" : "stories"}</span>
+      </div>
+
+      {stories.length > 0 ? (
+        <div class="story-grid">
+          {stories.map((story, index) => (
+            <article class:list={["story-card", { "lead-story": index === 0 }]}>
+              <a href={`/article/${encodeURIComponent(story.slug)}/`} aria-label={`Read article: ${story.title}`}>
+                <div class="story-image">
+                  <img
+                    src={story.imageUrl}
+                    alt={story.imageAlt}
+                    width="1100"
+                    height="700"
+                    loading={index === 0 ? "eager" : "lazy"}
+                    decoding="async"
+                    fetchpriority={index === 0 ? "high" : "auto"}
+                  />
+                </div>
+
+                <div class="story-copy">
+                  <span class="category">{story.category || "Technology"}</span>
+                  <h3>{story.title}</h3>
+                  {story.description && <p>{story.description}</p>}
+                  <div class="story-meta">
+                    <span>{story.author || "TechBubble Editorial"}</span>
+                    {story.publishedAt && <span aria-hidden="true">&middot;</span>}
+                    <RelativeTime value={story.publishedAt} />
+                  </div>
+                </div>
+              </a>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state">
+          <h3>Trending stories are being prepared.</h3>
+          <p>Check back soon for the latest technology coverage.</p>
+        </div>
+      )}
+    </section>
+  </main>
+</SiteLayout>
+
+<style>
+  .trending-hero { border-bottom: 1px solid var(--reader-border); background: var(--reader-surface); }
+  .hero-inner, .trending-feed { width: min(1480px, calc(100% - 48px)); margin-inline: auto; }
+  .hero-inner { padding: clamp(62px, 8vw, 112px) 0 clamp(68px, 9vw, 124px); }
+  .eyebrow { margin: 0; color: var(--reader-accent); font-size: 11px; font-weight: 800; letter-spacing: .15em; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing: -.055em; }
+  h1 { max-width: 1000px; margin: 18px 0 0; color: var(--reader-text); font-size: clamp(48px, 7.2vw, 96px); line-height: 1.01; }
+  h1 span { color: var(--reader-accent); }
+  .hero-copy { max-width: 650px; margin: 27px 0 0; color: var(--reader-muted); font-size: clamp(17px, 1.8vw, 21px); line-height: 1.6; }
+  .trending-feed { padding: clamp(58px, 7vw, 92px) 0 30px; }
+  .feed-heading { margin-bottom: 30px; padding-bottom: 22px; display: flex; align-items: end; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--reader-border); }
+  .feed-heading h2 { max-width: 720px; margin: 8px 0 0; color: var(--reader-text); font-size: clamp(31px, 4vw, 52px); line-height: 1.08; }
+  .feed-heading > span { padding-bottom: 5px; color: var(--reader-muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .story-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .story-card { min-width: 0; border: 1px solid var(--reader-border); background: var(--reader-surface); transition: border-color .2s ease, transform .2s ease; }
+  .story-card:hover { border-color: var(--reader-accent); transform: translateY(-3px); }
+  .story-card a { height: 100%; display: flex; flex-direction: column; color: inherit; text-decoration: none; }
+  .story-card a:focus-visible { outline: 3px solid var(--reader-accent); outline-offset: 4px; }
+  .story-image { aspect-ratio: 16 / 10; overflow: hidden; background: #17243d; }
+  .story-image img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .35s ease; }
+  .story-card:hover img { transform: scale(1.025); }
+  .story-copy { min-height: 245px; padding: 22px; display: flex; flex-direction: column; }
+  .category { color: var(--reader-accent); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  h3 { margin: 10px 0 0; color: var(--reader-text); font-size: 23px; line-height: 1.17; }
+  .story-copy > p { margin: 12px 0 0; display: -webkit-box; overflow: hidden; color: var(--reader-muted); font-size: 14px; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+  .story-meta { margin-top: auto; padding-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--reader-muted); font-size: 11px; }
+  .lead-story { grid-column: span 2; }
+  .lead-story a { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, .85fr); }
+  .lead-story .story-image { height: 100%; aspect-ratio: auto; }
+  .lead-story .story-copy { min-height: 390px; padding: clamp(25px, 3vw, 40px); }
+  .lead-story h3 { font-size: clamp(29px, 3vw, 42px); }
+  .empty-state { padding: 70px 24px; border: 1px solid var(--reader-border); background: var(--reader-surface); text-align: center; }
+  .empty-state h3 { margin: 0; }
+  .empty-state p { margin: 10px 0 0; color: var(--reader-muted); }
+  @media (max-width: 980px) {
+    .story-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lead-story { grid-column: 1 / -1; }
+  }
+  @media (max-width: 700px) {
+    .hero-inner, .trending-feed { width: calc(100% - 32px); }
+    .feed-heading { align-items: start; flex-direction: column; gap: 12px; }
+    .story-grid { grid-template-columns: minmax(0, 1fr); }
+    .lead-story { grid-column: auto; }
+    .lead-story a { display: flex; }
+    .lead-story .story-image { aspect-ratio: 16 / 10; }
+    .lead-story .story-copy, .story-copy { min-height: 0; }
+    .story-meta { margin-top: 26px; padding-top: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .story-card, .story-image img { transition: none; }
+  }
+</style>

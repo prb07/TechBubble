@@ -1,8 +1,15 @@
 ---
 import { sanityClient } from "../lib/sanity";
+import RelativeTime from "./RelativeTime.astro";
 
 const article = await sanityClient.fetch(`
-*[_type == "article" && featured == true][0]
+*[_type == "article" && featured == true]
+  | order(coalesce(publishedAt, _createdAt) desc)[0] {
+    title,
+    description,
+    author,
+    "publishedAt": coalesce(publishedAt, _createdAt)
+  }
 `);
 ---
 
@@ -36,7 +43,7 @@ const article = await sanityClient.fetch(`
         </strong>
 
         <small>
-          {article?.readTime}
+          <RelativeTime value={article?.publishedAt} />
         </small>
       </div>
 

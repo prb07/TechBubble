@@ -42,7 +42,7 @@ body.article-page {
 .article-shell {
   position: relative;
   z-index: 1;
-  width: min(1320px, calc(100% - 64px));
+  width: min(1480px, calc(100% - 64px));
   margin: 0 auto;
   padding: 0 0 76px;
 }
@@ -641,7 +641,7 @@ html[data-reading-mode="night"] .x-button {
 
 @media (max-width: 700px) {
   .article-shell {
-    width: min(calc(100% - 32px), 1320px);
+    width: min(calc(100% - 32px), 1480px);
     padding-bottom: 48px;
   }
 

@@ -2,41 +2,35 @@
 import { defineQuery } from "groq";
 import type { SanityImageSource } from "@sanity/image-url";
 import { sanityClient, urlFor } from "../lib/sanity";
+import RelativeTime from "./RelativeTime.astro";
 
 interface FlashFeedArticle {
   _id: string;
   title: string;
   slug: string;
   author?: string;
-  readTime?: string;
-  image: SanityImageSource & {
-    alt?: string;
-  };
+  publishedAt?: string;
+  image: SanityImageSource & { alt?: string };
 }
 
 const FLASH_FEED_QUERY = defineQuery(/* groq */ `
   *[
     _type == "article" &&
+    !(_id in path("drafts.**")) &&
     defined(title) &&
     defined(slug.current) &&
     defined(image.asset)
-  ] | order(_createdAt desc)[0...8] {
+  ] | order(coalesce(publishedAt, _createdAt) desc, _id asc)[0...8] {
     _id,
     title,
     "slug": slug.current,
     author,
-    readTime,
-    image {
-      asset,
-      alt,
-      hotspot,
-      crop
-    }
+    "publishedAt": coalesce(publishedAt, _createdAt),
+    image { asset, alt, hotspot, crop }
   }
 `);
 
 let articles: FlashFeedArticle[] = [];
-
 try {
   articles = await sanityClient.fetch<FlashFeedArticle[]>(FLASH_FEED_QUERY);
 } catch (error) {
@@ -45,76 +39,46 @@ try {
 
 const slides = articles.map((article) => ({
   ...article,
-  imageUrl: urlFor(article.image)
-    .width(1080)
-    .height(720)
-    .fit("crop")
-    .auto("format")
-    .url(),
+  imageUrl: urlFor(article.image).width(1400).auto("format").url(),
 }));
 ---
 
-
-<section
-  class="flashfeed"
-  data-flash-feed
-  aria-label="Latest FlashFeed stories"
-  aria-roledescription="carousel"
-  aria-live="off"
->
-  {slides.length > 1 && (
-    <button
-      class="rotation-toggle"
-      type="button"
-      data-flash-feed-toggle
-      aria-label="Pause FlashFeed"
-      aria-pressed="false"
-    >
-      Pause
-    </button>
-  )}
+<section class="flashfeed" data-flash-feed aria-label="Latest FlashFeed stories" aria-roledescription="carousel">
+  <div class="feed-heading">
+    <span class="feed-label">FLASH FEED</span>
+    {slides.length > 1 && (
+      <div class="feed-controls">
+        <button type="button" data-flash-prev aria-label="Previous story">&larr;</button>
+        <span data-flash-position aria-live="polite">1 / {slides.length}</span>
+        <button type="button" data-flash-next aria-label="Next story">&rarr;</button>
+        <button type="button" class="pause-button" data-flash-toggle aria-label="Pause FlashFeed" aria-pressed="false">Pause</button>
+      </div>
+    )}
+  </div>
 
   {slides.length > 0 ? (
-    slides.map((article, index) => (
-      <article
-        class:list={["flashfeed-slide", { "is-active": index === 0 }]}
-        data-flash-feed-slide
-        aria-hidden={index === 0 ? "false" : "true"}
-      >
-        <a
-          class="slide-link"
-          href={`/article/${encodeURIComponent(article.slug)}/`}
-          aria-label={`Read article: ${article.title}`}
-          data-flash-feed-link
-          tabindex={index === 0 ? undefined : -1}
-        >
-          <img
-            src={article.imageUrl}
-            alt={article.image.alt || article.title}
-            width="1080"
-            height="720"
-            loading={index < 2 ? "eager" : "lazy"}
-            decoding={index === 0 ? "sync" : "async"}
-            fetchpriority={index === 0 ? "high" : "auto"}
-          />
-
-          <div class="overlay" aria-hidden="true"></div>
-
-          <div class="content">
-            <span class="category">FLASH FEED</span>
-            <h2>{article.title}</h2>
-
-            {(article.author || article.readTime) && (
-              <p class="meta">
-                {article.author || "TechBubble"}
-                {article.readTime && <span aria-hidden="true"> | </span>}
-                {article.readTime}
-              </p>
-            )}
-          </div>
-        </a>
-      </article>
-    ))
+    <div class="flashfeed-viewport" data-flash-viewport tabindex="0">
+      <div class="flashfeed-track" data-flash-track>
+        {slides.map((article, index) => (
+          <article class:list={["flashfeed-slide", { "is-active": index === 0 }]} data-flash-slide aria-hidden={index === 0 ? "false" : "true"}>
+            <a class="slide-link" href={`/article/${encodeURIComponent(article.slug)}/`} aria-label={`Read article: ${article.title}`} data-flash-link tabindex={index === 0 ? undefined : -1}>
+              <div class="slide-image">
+                <img src={article.imageUrl} alt={article.image.alt || article.title} width="1080" height="720" loading={index < 2 ? "eager" : "lazy"} decoding="async" fetchpriority={index === 0 ? "high" : "auto"} />
+              </div>
+              <div class="slide-content">
+                <span class="category">{article.author || "TECHBUBBLE"}</span>
+                <h2>{article.title}</h2>
+                <p class="meta">
+                  Latest story
+                  {article.publishedAt && <span aria-hidden="true">&nbsp; | &nbsp;</span>}
+                  <RelativeTime value={article.publishedAt} />
+                </p>
+              </div>
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
   ) : (
     <div class="empty-state">
       <span class="category">FLASH FEED</span>
@@ -125,392 +89,161 @@ const slides = articles.map((article) => ({
 </section>
 
 <script>
-  const ROTATION_INTERVAL_MS = 6500;
-  const ANIMATION_CLEANUP_MS = 680;
+  const ROTATION_INTERVAL_MS = 5500;
 
   function initialiseFlashFeed(feed: HTMLElement) {
     if (feed.dataset.initialised === "true") return;
     feed.dataset.initialised = "true";
 
-    const slides = Array.from(
-      feed.querySelectorAll<HTMLElement>("[data-flash-feed-slide]"),
-    );
-    const rotationToggle = feed.querySelector<HTMLButtonElement>(
-      "[data-flash-feed-toggle]",
-    );
-
-    if (slides.length < 2 || !rotationToggle) return;
+    const track = feed.querySelector<HTMLElement>("[data-flash-track]");
+    const viewport = feed.querySelector<HTMLElement>("[data-flash-viewport]");
+    const slides = Array.from(feed.querySelectorAll<HTMLElement>("[data-flash-slide]"));
+    const previous = feed.querySelector<HTMLButtonElement>("[data-flash-prev]");
+    const next = feed.querySelector<HTMLButtonElement>("[data-flash-next]");
+    const toggle = feed.querySelector<HTMLButtonElement>("[data-flash-toggle]");
+    const position = feed.querySelector<HTMLElement>("[data-flash-position]");
+    if (!track || !viewport || slides.length < 1) return;
 
     let activeIndex = 0;
     let intervalId: number | undefined;
-    let transitionIndex = 0;
     let isPaused = false;
-    const animationCleanupIds = new Set<number>();
+    let pointerStartX: number | undefined;
 
-    const prepareSlideImage = (slide: HTMLElement | undefined) => {
-      const image = slide?.querySelector<HTMLImageElement>("img");
-
-      if (!image) return;
-
-      image.loading = "eager";
-      void image.decode().catch(() => undefined);
+    const updateHeight = () => {
+      const currentLink = slides[activeIndex]?.querySelector<HTMLElement>("[data-flash-link]");
+      if (currentLink) viewport.style.height = `${currentLink.getBoundingClientRect().height}px`;
     };
 
-    const showSlide = (nextIndex: number) => {
-      const currentSlide = slides[activeIndex];
-      const nextSlide = slides[nextIndex];
-
-      if (!currentSlide || !nextSlide || nextIndex === activeIndex) return;
-
-      const entersFromLeft = transitionIndex % 2 === 0;
-      const enterClass = entersFromLeft ? "enter-from-left" : "enter-from-top";
-      const leaveClass = entersFromLeft ? "leave-to-right" : "leave-to-bottom";
-      const currentLink = currentSlide.querySelector<HTMLAnchorElement>(
-        "[data-flash-feed-link]",
-      );
-      const nextLink = nextSlide.querySelector<HTMLAnchorElement>(
-        "[data-flash-feed-link]",
-      );
-
-      transitionIndex += 1;
-
-      nextSlide.classList.remove(
-        "is-active",
-        "is-leaving",
-        "is-preparing",
-        "enter-from-left",
-        "enter-from-top",
-        "leave-to-right",
-        "leave-to-bottom",
-      );
-      nextSlide.classList.add(enterClass, "is-preparing");
-      nextSlide.setAttribute("aria-hidden", "false");
-
-      void nextSlide.offsetWidth;
-
-      currentSlide.classList.add("is-leaving", leaveClass);
-      currentSlide.classList.remove("is-active");
-      currentSlide.setAttribute("aria-hidden", "true");
-      currentLink?.setAttribute("tabindex", "-1");
-      nextLink?.removeAttribute("tabindex");
-
-      activeIndex = nextIndex;
-      void prepareSlideImage(slides[(activeIndex + 1) % slides.length]);
-
-      window.requestAnimationFrame(() => {
-        nextSlide.classList.remove("is-preparing");
-        nextSlide.classList.add("is-active");
+    const update = () => {
+      track.style.transform = `translate3d(-${activeIndex * 100}%, 0, 0)`;
+      slides.forEach((slide, index) => {
+        const active = index === activeIndex;
+        slide.classList.toggle("is-active", active);
+        slide.setAttribute("aria-hidden", String(!active));
+        const link = slide.querySelector<HTMLAnchorElement>("[data-flash-link]");
+        if (active) link?.removeAttribute("tabindex");
+        else link?.setAttribute("tabindex", "-1");
       });
-
-      const cleanupId = window.setTimeout(() => {
-        currentSlide.classList.remove("is-leaving", leaveClass);
-        nextSlide.classList.remove(enterClass);
-        animationCleanupIds.delete(cleanupId);
-      }, ANIMATION_CLEANUP_MS);
-
-      animationCleanupIds.add(cleanupId);
+      if (position) position.textContent = `${activeIndex + 1} / ${slides.length}`;
+      updateHeight();
     };
 
-    const stopRotation = () => {
+    const goTo = (index: number) => {
+      activeIndex = (index + slides.length) % slides.length;
+      update();
+    };
+
+    const stop = () => {
       if (intervalId === undefined) return;
       window.clearInterval(intervalId);
       intervalId = undefined;
     };
 
-    const startRotation = () => {
-      stopRotation();
-      if (document.hidden || isPaused) return;
-
-      intervalId = window.setInterval(() => {
-        showSlide((activeIndex + 1) % slides.length);
-      }, ROTATION_INTERVAL_MS);
+    const start = () => {
+      stop();
+      if (document.hidden || isPaused || slides.length < 2) return;
+      intervalId = window.setInterval(() => goTo(activeIndex + 1), ROTATION_INTERVAL_MS);
     };
 
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        stopRotation();
-      } else {
-        startRotation();
-      }
+    const updateToggle = () => {
+      if (!toggle) return;
+      toggle.textContent = isPaused ? "Play" : "Pause";
+      toggle.setAttribute("aria-label", isPaused ? "Play FlashFeed" : "Pause FlashFeed");
+      toggle.setAttribute("aria-pressed", String(isPaused));
     };
 
-    const updateRotationToggle = () => {
-      rotationToggle.textContent = isPaused ? "Play" : "Pause";
-      rotationToggle.setAttribute("aria-pressed", String(isPaused));
-      rotationToggle.setAttribute(
-        "aria-label",
-        isPaused ? "Play FlashFeed" : "Pause FlashFeed",
-      );
-    };
-
-    const toggleRotation = () => {
-      isPaused = !isPaused;
-      updateRotationToggle();
-
-      if (isPaused) {
-        stopRotation();
-      } else {
-        startRotation();
-      }
+    const handleVisibility = () => {
+      if (document.hidden) stop();
+      else start();
     };
 
     const cleanup = () => {
-      stopRotation();
-      animationCleanupIds.forEach((cleanupId) => {
-        window.clearTimeout(cleanupId);
-      });
-      animationCleanupIds.clear();
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      stop();
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("resize", updateHeight);
     };
 
-    rotationToggle.addEventListener("click", toggleRotation);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    document.addEventListener("astro:before-swap", cleanup, { once: true });
+    previous?.addEventListener("click", () => { goTo(activeIndex - 1); start(); });
+    next?.addEventListener("click", () => { goTo(activeIndex + 1); start(); });
+    toggle?.addEventListener("click", () => {
+      isPaused = !isPaused;
+      updateToggle();
+      if (isPaused) stop();
+      else start();
+    });
 
-    updateRotationToggle();
-    prepareSlideImage(slides[1]);
-    startRotation();
+    viewport.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") { event.preventDefault(); goTo(activeIndex - 1); start(); }
+      if (event.key === "ArrowRight") { event.preventDefault(); goTo(activeIndex + 1); start(); }
+    });
+
+    viewport.addEventListener("pointerdown", (event) => {
+      pointerStartX = event.clientX;
+      viewport.setPointerCapture?.(event.pointerId);
+    });
+    viewport.addEventListener("pointerup", (event) => {
+      if (pointerStartX === undefined) return;
+      const distance = event.clientX - pointerStartX;
+      pointerStartX = undefined;
+      if (Math.abs(distance) < 40) return;
+      goTo(activeIndex + (distance < 0 ? 1 : -1));
+      start();
+    });
+    viewport.addEventListener("pointercancel", () => { pointerStartX = undefined; });
+
+    slides.forEach((slide) => {
+      slide.querySelector("img")?.addEventListener("load", updateHeight);
+    });
+    window.addEventListener("resize", updateHeight);
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    document.addEventListener("astro:before-swap", cleanup, { once: true });
+    updateToggle();
+    update();
+    start();
   }
 
   function initialiseFlashFeeds() {
-    document
-      .querySelectorAll<HTMLElement>("[data-flash-feed]")
-      .forEach(initialiseFlashFeed);
+    document.querySelectorAll<HTMLElement>("[data-flash-feed]").forEach(initialiseFlashFeed);
   }
 
   initialiseFlashFeeds();
   document.addEventListener("astro:page-load", initialiseFlashFeeds);
 </script>
 
-
-
 <style>
-  .flashfeed {
-    position: relative;
-    isolation: isolate;
-    height: 430px;
-    overflow: hidden;
-    border: 1px solid var(--reader-border);
-    background: #14213a;
-  }
-
-  .rotation-toggle {
-    position: absolute;
-    z-index: 3;
-    top: 16px;
-    right: 16px;
-    padding: 7px 11px;
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    border-radius: 999px;
-    background: rgba(12, 20, 34, 0.78);
-    color: #fff;
-    font: inherit;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    backdrop-filter: blur(10px);
-  }
-
-  .rotation-toggle:focus-visible {
-    outline: 3px solid #fff;
-    outline-offset: 2px;
-  }
-
-  .slide-link {
-    position: absolute;
-    inset: 0;
-    display: block;
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .slide-link:focus-visible {
-    outline: 3px solid #fff;
-    outline-offset: -7px;
-  }
-
-  .flashfeed-slide {
-    --enter-x: 0%;
-    --enter-y: 0%;
-    --leave-x: 0%;
-    --leave-y: 0%;
-
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    opacity: 0;
-    pointer-events: none;
-    transform: translate3d(var(--enter-x), var(--enter-y), 0) scale(1.008);
-    transition:
-      transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 320ms ease-out;
-    backface-visibility: hidden;
-  }
-
-  .flashfeed-slide.enter-from-left {
-    --enter-x: -1.5%;
-  }
-
-  .flashfeed-slide.enter-from-top {
-    --enter-y: -1.5%;
-  }
-
-  .flashfeed-slide.leave-to-right {
-    --leave-x: 1%;
-  }
-
-  .flashfeed-slide.leave-to-bottom {
-    --leave-y: 1%;
-  }
-
-  .flashfeed-slide.enter-from-left,
-  .flashfeed-slide.enter-from-top,
-  .flashfeed-slide.is-leaving {
-    will-change: transform, opacity;
-  }
-
-  .flashfeed-slide.is-active {
-    z-index: 2;
-    opacity: 1;
-    pointer-events: auto;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-
-  .flashfeed-slide.is-leaving {
-    z-index: 1;
-    opacity: 0;
-    pointer-events: none;
-    transform: translate3d(var(--leave-x), var(--leave-y), 0) scale(0.99);
-  }
-
-  .flashfeed-slide img {
-    width: 100%;
-    height: 100%;
-    display: block;
-    object-fit: cover;
-    transform: scale(1.035);
-    transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .flashfeed-slide.is-active img {
-    transform: scale(1);
-  }
-
-  .flashfeed-slide.is-leaving img {
-    transform: scale(1.02);
-  }
-
-  .flashfeed-slide.is-preparing,
-  .flashfeed-slide.is-preparing img,
-  .flashfeed-slide.is-preparing .content {
-    transition: none;
-  }
-
-  .overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(8, 15, 29, .04) 10%, rgba(8, 15, 29, .35) 52%, rgba(8, 15, 29, .94) 100%);
-  }
-
-  .content {
-    position: absolute;
-    right: 32px;
-    bottom: 30px;
-    left: 32px;
-    color: #fff;
-    opacity: 0;
-    transform: translate3d(0, 12px, 0);
-    transition:
-      transform 400ms cubic-bezier(0.22, 1, 0.36, 1) 60ms,
-      opacity 300ms ease-out 60ms;
-  }
-
-  .flashfeed-slide.is-active .content {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-
-  .flashfeed-slide.is-leaving .content {
-    opacity: 0;
-    transform: translate3d(0, -10px, 0);
-    transition-delay: 0ms;
-  }
-
-  .category {
-    display: inline-block;
-    padding: 6px 8px;
-    background: #b5eff1;
-    color: #14213a;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .08em;
-  }
-
-  h2 {
-    max-width: 850px;
-    margin: 15px 0 12px;
-    color: #fff;
-    font-family: var(--font-display);
-    font-size: clamp(26px, 3vw, 41px);
-    line-height: 1.08;
-    letter-spacing: -.045em;
-  }
-
-  .meta {
-    margin: 0;
-    color: #e0e9f6;
-    font-size: 13px;
-  }
-
-  .empty-state {
-    height: 100%;
-    padding: 32px;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    color: #fff;
-  }
-
-  .empty-state h2 {
-    margin-bottom: 8px;
-  }
-
-  .empty-state p {
-    margin: 0;
-    color: rgba(255, 255, 255, 0.78);
-    font-size: 14px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .flashfeed-slide,
-    .flashfeed-slide img,
-    .content {
-      transition: none;
-    }
-
-    .flashfeed-slide {
-      transform: none;
-      will-change: auto;
-    }
-  }
-
+  .flashfeed { --flash-navy: #14213a; position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--reader-border); background: var(--flash-navy); }
+  .feed-heading { min-height: 49px; padding: 9px 12px 9px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgba(255,255,255,.16); background: #101a2c; }
+  .feed-label { color: #b5eff1; font-size: 10px; font-weight: 800; letter-spacing: .14em; }
+  .feed-controls { display: flex; align-items: center; gap: 7px; color: #d9e7f4; font-size: 10px; }
+  .feed-controls button { min-width: 28px; height: 27px; padding: 0 7px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+  .feed-controls button:hover { border-color: #b5eff1; color: #b5eff1; }
+  .feed-controls button:focus-visible, .flashfeed-viewport:focus-visible { outline: 2px solid #b5eff1; outline-offset: 2px; }
+  .feed-controls .pause-button { min-width: 48px; color: #b5eff1; }
+  .flashfeed-viewport { overflow: hidden; touch-action: pan-y; cursor: grab; transition: height 400ms ease; }
+  .flashfeed-viewport:active { cursor: grabbing; }
+  .flashfeed-track { display: flex; align-items: flex-start; transition: transform 560ms cubic-bezier(.22,1,.36,1); will-change: transform; }
+  .flashfeed-slide { min-width: 100%; opacity: .65; transition: opacity 300ms ease; }
+  .flashfeed-slide.is-active { opacity: 1; }
+  .slide-link { position: relative; display: block; overflow: hidden; color: inherit; text-decoration: none; }
+  .slide-link:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+  .slide-image { position: relative; overflow: hidden; background: #1a2945; }
+  .slide-image::after { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(8,15,29,.12) 55%, rgba(8,15,29,.96) 100%); content: ""; }
+  .slide-image img { width: 100%; height: auto; display: block; }
+  .slide-content { position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; min-width: 0; padding: clamp(24px,3.2vw,42px); display: flex; flex-direction: column; justify-content: flex-end; color: #fff; }
+  .category { width: fit-content; padding: 6px 8px; background: #b5eff1; color: #14213a; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  h2 { max-width: 620px; margin: 17px 0 18px; color: #fff; font-family: var(--font-display); font-size: clamp(25px,3vw,41px); line-height: 1.08; letter-spacing: -.045em; }
+  .meta { margin: 0; color: #cbd8e7; font-size: 12px; }
+  .empty-state { min-height: 390px; padding: 32px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; }
+  .empty-state h2 { margin-bottom: 8px; }
+  .empty-state p { margin: 0; color: rgba(255,255,255,.78); font-size: 14px; }
   @media (max-width: 700px) {
-    .flashfeed {
-      height: 350px;
-    }
-
-    .content {
-      right: 18px;
-      bottom: 18px;
-      left: 18px;
-    }
-
-    h2 {
-      font-size: 21px;
-    }
-
-    .empty-state {
-      padding: 24px;
-    }
+    .feed-heading { min-height: 45px; }
+    .feed-controls { gap: 4px; }
+    .feed-controls button { min-width: 25px; height: 25px; padding-inline: 5px; }
+    .feed-controls .pause-button { min-width: 43px; }
+    .slide-content { position: relative; padding: 16px 20px 20px; background: #101a2c; }
+    h2 { margin: 11px 0 12px; font-size: clamp(22px,6.2vw,30px); }
   }
+  @media (prefers-reduced-motion: reduce) { .flashfeed-viewport, .flashfeed-track, .flashfeed-slide { transition: none; } }
 </style>

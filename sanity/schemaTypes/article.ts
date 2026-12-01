@@ -85,12 +85,6 @@ export default defineType({
     }),
 
     defineField({
-      name: 'readTime',
-      title: 'Read Time',
-      type: 'string',
-    }),
-
-    defineField({
       name: 'publishedAt',
       title: 'Published At',
       type: 'datetime',

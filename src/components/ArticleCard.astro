@@ -1,11 +1,13 @@
 ---
+import RelativeTime from "./RelativeTime.astro";
+
 interface Props {
   image?: string;
   imageAlt?: string;
   category?: string;
   title: string;
   author?: string;
-  time?: string;
+  publishedAt?: string;
   href: string;
 }
 
@@ -15,7 +17,7 @@ const {
   category = "Technology",
   title,
   author = "TechBubble",
-  time,
+  publishedAt,
   href,
 } = Astro.props;
 ---
@@ -36,11 +38,11 @@ const {
     <span class="category">{category}</span>
     <h3 class="title">{title}</h3>
 
-    {(author || time) && (
+    {(author || publishedAt) && (
       <span class="meta">
         {author}
-        {time && <span aria-hidden="true"> &middot; </span>}
-        {time}
+        {publishedAt && <span aria-hidden="true"> &middot; </span>}
+        <RelativeTime value={publishedAt} />
       </span>
     )}
   </div>

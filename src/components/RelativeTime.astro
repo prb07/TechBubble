@@ -1,0 +1,77 @@
+---
+interface Props {
+  value?: string;
+}
+
+const { value } = Astro.props;
+
+const formatRelativeTime = (input?: string) => {
+  if (!input) return "";
+
+  const timestamp = new Date(input).getTime();
+  if (Number.isNaN(timestamp)) return "";
+
+  const elapsedMinutes = Math.floor(Math.max(0, Date.now() - timestamp) / 60_000);
+  if (elapsedMinutes < 60) return `${elapsedMinutes} min ago`;
+
+  const elapsedHours = Math.floor(elapsedMinutes / 60);
+  if (elapsedHours < 24) return `${elapsedHours} ${elapsedHours === 1 ? "hr" : "hrs"} ago`;
+
+  const elapsedDays = Math.floor(elapsedHours / 24);
+  if (elapsedDays < 30) return `${elapsedDays} ${elapsedDays === 1 ? "day" : "days"} ago`;
+
+  const elapsedMonths = Math.floor(elapsedDays / 30);
+  if (elapsedMonths < 12) return `${elapsedMonths} ${elapsedMonths === 1 ? "mo" : "mos"} ago`;
+
+  const elapsedYears = Math.floor(elapsedDays / 365);
+  return `${elapsedYears} ${elapsedYears === 1 ? "yr" : "yrs"} ago`;
+};
+
+const label = formatRelativeTime(value);
+const parsedDate = value ? new Date(value) : undefined;
+const absoluteLabel = parsedDate && !Number.isNaN(parsedDate.getTime())
+  ? new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(parsedDate)
+  : undefined;
+---
+
+{value && label && (
+  <time datetime={value} title={absoluteLabel} data-relative-time>{label}</time>
+)}
+
+<script>
+  const getRelativeTimeLabel = (value: string) => {
+    const timestamp = new Date(value).getTime();
+    if (Number.isNaN(timestamp)) return "";
+
+    const elapsedMinutes = Math.floor(Math.max(0, Date.now() - timestamp) / 60_000);
+    if (elapsedMinutes < 60) return `${elapsedMinutes} min ago`;
+
+    const elapsedHours = Math.floor(elapsedMinutes / 60);
+    if (elapsedHours < 24) return `${elapsedHours} ${elapsedHours === 1 ? "hr" : "hrs"} ago`;
+
+    const elapsedDays = Math.floor(elapsedHours / 24);
+    if (elapsedDays < 30) return `${elapsedDays} ${elapsedDays === 1 ? "day" : "days"} ago`;
+
+    const elapsedMonths = Math.floor(elapsedDays / 30);
+    if (elapsedMonths < 12) return `${elapsedMonths} ${elapsedMonths === 1 ? "mo" : "mos"} ago`;
+
+    const elapsedYears = Math.floor(elapsedDays / 365);
+    return `${elapsedYears} ${elapsedYears === 1 ? "yr" : "yrs"} ago`;
+  };
+
+  const updateRelativeTimes = () => {
+    document.querySelectorAll<HTMLTimeElement>("[data-relative-time]").forEach((time) => {
+      const label = getRelativeTimeLabel(time.dateTime);
+      if (label) time.textContent = label;
+    });
+  };
+
+  const relativeTimeRuntime = window as Window & { __techBubbleRelativeTimeTimer?: number };
+  updateRelativeTimes();
+
+  if (relativeTimeRuntime.__techBubbleRelativeTimeTimer === undefined) {
+    relativeTimeRuntime.__techBubbleRelativeTimeTimer = window.setInterval(updateRelativeTimes, 30_000);
+  }
+
+  document.addEventListener("astro:page-load", updateRelativeTimes);
+</script>

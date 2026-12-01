@@ -10,7 +10,7 @@ interface TrendingArticle {
   slug: string;
   category?: string;
   author?: string;
-  readTime?: string;
+  publishedAt?: string;
   image: SanityImageSource & {
     alt?: string;
   };
@@ -28,7 +28,7 @@ const TRENDING_ARTICLES_QUERY = defineQuery(/* groq */ `
     "slug": slug.current,
     category,
     author,
-    readTime,
+    "publishedAt": coalesce(publishedAt, _createdAt),
     image {
       asset,
       alt,
@@ -70,7 +70,7 @@ const cards = articles.map((article) => ({
             category={article.category || "Technology"}
             title={article.title}
             author={article.author}
-            time={article.readTime}
+            publishedAt={article.publishedAt}
             href={`/article/${encodeURIComponent(article.slug)}/`}
           />
         </div>
